@@ -64,7 +64,7 @@ struct ChatHomeView: View {
                         Image(systemName: "square.and.pencil")
                             .font(.system(size: 17, weight: .medium))
                             .frame(width: 42, height: 42)
-                            .background(.ultraThinMaterial, in: Circle())
+                            .background(Color.blue.gradient, in: Circle())
                     }
                     .accessibilityLabel("Новый чат")
                 }
@@ -87,9 +87,11 @@ struct ChatHomeView: View {
                 if store.selectedID == nil { store.newChat() }
                 if store.models.isEmpty { await store.refreshModels() }
             }
-            .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } }))
+            .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
                 Button("OK") { store.errorMessage = nil }
-            } message: { Text(store.errorMessage ?? "") }
+            } message: {
+                Text(store.errorMessage ?? "")
+            }
         }
         .preferredColorScheme(.dark)
     }
@@ -123,7 +125,7 @@ struct ChatHomeView: View {
                             }
                             if store.isLoading {
                                 HStack(spacing: 8) {
-                                    ProgressView().controlSize(.small)
+                                    ThinkingDots()
                                     Text("SzAI думает…").font(.footnote).foregroundStyle(.secondary)
                                 }.padding(.top, 4)
                             }
@@ -143,7 +145,7 @@ struct ChatHomeView: View {
                 VStack(spacing: 14) {
                     Spacer()
                     SzAILogo(size: 82)
-                        .shadow(color: .purple.opacity(0.25), radius: 24)
+                        .shadow(color: .blue.opacity(0.18), radius: 24)
                     Text("Чем могу помочь?")
                         .font(.system(size: 27, weight: .semibold, design: .rounded))
                     Text("Выберите бесплатную модель и начните диалог")
@@ -216,7 +218,7 @@ struct ChatHomeView: View {
                         .font(.system(size: 16, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
-                        .background(LinearGradient(colors: [.purple, .blue, .pink], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
+                        .background(LinearGradient(colors: [.white, .black], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
                 }
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.selectedModelID == nil || store.isLoading)
                 .opacity(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
@@ -260,7 +262,7 @@ struct ChatHomeView: View {
                             .font(.system(size: 15, weight: .semibold))
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(14)
-                            .background(LinearGradient(colors: [.purple.opacity(0.85), .blue.opacity(0.85)], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 16))
+                            .background(Color.blue.gradient, in: RoundedRectangle(cornerRadius: 16))
                     }
                     .buttonStyle(.plain)
                     .padding(.horizontal, 14).padding(.bottom, 18)
@@ -297,7 +299,7 @@ struct ChatHomeView: View {
                                         }
                                         Spacer(minLength: 0)
                                         if chat.id == store.selectedID {
-                                            Circle().fill(.purple).frame(width: 7, height: 7)
+                                            Circle().fill(.blue).frame(width: 7, height: 7)
                                         }
                                     }
                                     .padding(.horizontal, 12).padding(.vertical, 11)
@@ -385,7 +387,7 @@ private struct IridescentBackdrop: View {
 struct SzAILogo: View {
     var size: CGFloat = 40
     private var logo: UIImage? {
-        guard let path = Bundle.main.path(forResource: "SzAIIcon", ofType: "png") else { return nil }
+        guard let path = Bundle.main.path(forResource: "SzAILogo", ofType: "png") else { return nil }
         return UIImage(contentsOfFile: path)
     }
     var body: some View {
@@ -440,5 +442,33 @@ struct MessageBubble: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+
+private struct ThinkingDots: View {
+    var body: some View {
+        HStack(spacing: 5) {
+            ThinkingDot(delay: 0)
+            ThinkingDot(delay: 0.18)
+            ThinkingDot(delay: 0.36)
+        }
+        .frame(height: 18)
+        .accessibilityLabel("SzAI генерирует ответ")
+    }
+}
+
+private struct ThinkingDot: View {
+    let delay: Double
+    @State private var animate = false
+
+    var body: some View {
+        Circle()
+            .fill(Color.primary.opacity(animate ? 0.95 : 0.38))
+            .frame(width: 6, height: 6)
+            .offset(y: animate ? -4 : 4)
+            .scaleEffect(animate ? 1.12 : 0.82)
+            .animation(.easeInOut(duration: 0.52).repeatForever(autoreverses: true).delay(delay), value: animate)
+            .onAppear { animate = true }
     }
 }
