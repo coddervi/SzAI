@@ -14,16 +14,18 @@ struct ChatHomeView: View {
 
     var body: some View {
         NavigationStack {
-            GeometryReader { geo in
-                VStack(spacing: 0) {
-                    chatContent
-                    composer
-                        .frame(maxWidth: 820)
-                        .frame(maxWidth: .infinity)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(uiColor: .systemBackground))
+            ZStack {
+                Color(uiColor: .systemBackground).ignoresSafeArea()
+                chatContent
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        composer
+                            .frame(maxWidth: .infinity)
+                            .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
+                    }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(.keyboard, edges: [])
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showHistory = true } label: {
@@ -86,7 +88,6 @@ struct ChatHomeView: View {
                         .padding(.horizontal, horizontalPadding)
                         .padding(.top, 24)
                         .padding(.bottom, 28)
-                        .frame(maxWidth: 860)
                         .frame(maxWidth: .infinity)
                     }
                     .scrollDismissesKeyboard(.interactively)
@@ -118,7 +119,6 @@ struct ChatHomeView: View {
                     Spacer()
                     Spacer(minLength: 10)
                 }
-                .frame(maxWidth: 560)
                 .padding(.horizontal, 24)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
