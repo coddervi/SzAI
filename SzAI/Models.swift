@@ -32,6 +32,7 @@ struct ChatMessage: Identifiable, Codable, Hashable {
     var role: String
     var content: String
     var modelName: String?
+    var imageData: Data? = nil
 }
 struct Conversation: Identifiable, Codable, Hashable {
     var id = UUID()
