@@ -19,6 +19,12 @@ final class ChatStore: ObservableObject {
         save()
     }
     func select(_ id: UUID) { selectedID = id; selectedModelID = conversations.first(where: {$0.id == id})?.modelID }
+    func setModel(_ modelID: String, for chatID: UUID) {
+        guard let index = conversations.firstIndex(where: { $0.id == chatID }) else { return }
+        conversations[index].modelID = modelID
+        if selectedID == chatID { selectedModelID = modelID }
+        save()
+    }
     func rename(_ id: UUID, to title: String) {
         guard let i = conversations.firstIndex(where: {$0.id == id}) else { return }
         conversations[i].title = title; save()
