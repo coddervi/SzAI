@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ChatHomeView: View {
     @EnvironmentObject var store: ChatStore
@@ -6,6 +7,7 @@ struct ChatHomeView: View {
     @State private var showHistory = false
     @State private var showModels = false
     @State private var showSettings = false
+    @State private var imageMode = false
     @FocusState private var composerFocused: Bool
 
     private var isCompact: Bool { UIDevice.current.userInterfaceIdiom == .phone }
@@ -99,14 +101,7 @@ struct ChatHomeView: View {
             } else {
                 VStack(spacing: 14) {
                     Spacer()
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .fill(LinearGradient(colors: [Color.purple.opacity(0.75), Color.blue.opacity(0.65)], startPoint: .topLeading, endPoint: .bottomTrailing))
-                            .frame(width: 64, height: 64)
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 28, weight: .medium))
-                            .foregroundStyle(.white)
-                    }
+                    SzAILogo(size: 76)
                     Text("Чем могу помочь?")
                         .font(.system(size: 26, weight: .semibold, design: .rounded))
                         .multilineTextAlignment(.center)
@@ -114,10 +109,9 @@ struct ChatHomeView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Button { showModels = true } label: {
-                        Label("Выбрать модель", systemImage: "cpu")
-                            .font(.subheadline.weight(.medium))
-                            .padding(.horizontal, 16).padding(.vertical, 11)
-                            .background(.thinMaterial, in: Capsule())
+                        HStack(spacing: 6) { Image(systemName: "cpu"); Text(modelTitle).lineLimit(1); Image(systemName: "chevron.down").font(.caption2) }
+                            .font(.caption.weight(.medium)).padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
                     }
                     Spacer()
                     Spacer(minLength: 10)
@@ -140,15 +134,21 @@ struct ChatHomeView: View {
     private var composer: some View {
         VStack(spacing: 8) {
             HStack(alignment: .bottom, spacing: 10) {
-                Button { showSettings = true } label: {
-                    Image(systemName: "plus")
+                Menu {
+                    Button { showSettings = true } label: { Label("Настройки", systemImage: "gearshape") }
+                    Button { showModels = true } label: { Label("Выбрать модель", systemImage: "cpu") }
+                    Divider()
+                    Button { imageMode.toggle() } label: { Label(imageMode ? "Обычный чат" : "Создать изображение", systemImage: "photo") }
+                    .disabled(!store.models.contains(where: { $0.canGenerateImages }))
+                } label: {
+                    Image(systemName: imageMode ? "photo.fill" : "plus")
                         .font(.system(size: 18, weight: .medium))
                         .frame(width: 42, height: 42)
                         .background(Color(uiColor: .secondarySystemBackground), in: Circle())
                 }
                 .accessibilityLabel("Инструменты и настройки")
 
-                TextField("Сообщение SzAI", text: $draft, axis: .vertical)
+                TextField(imageMode ? "Опишите изображение" : "Сообщение SzAI", text: $draft, axis: .vertical)
                     .lineLimit(1...7)
                     .focused($composerFocused)
                     .padding(.horizontal, 14)
@@ -184,7 +184,18 @@ struct ChatHomeView: View {
         guard !cleaned.isEmpty, !store.isLoading else { return }
         draft = ""
         composerFocused = false
-        Task { await store.send(cleaned) }
+        Task { await store.send(cleaned, imageMode: imageMode) }
+    }
+}
+
+struct SzAILogo: View {
+    var size: CGFloat = 40
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
+                .fill(LinearGradient(colors: [Color(red: 0.35, green: 0.22, blue: 0.92), Color(red: 0.10, green: 0.68, blue: 0.88)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            Image(systemName: "sparkle").font(.system(size: size * 0.48, weight: .semibold)).foregroundStyle(.white)
+        }.frame(width: size, height: size).accessibilityLabel("SzAI")
     }
 }
 
@@ -204,6 +215,9 @@ struct MessageBubble: View {
                         .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
                 }
             } else {
+                if let image = message.imageData, let uiImage = UIImage(data: image) {
+                    Image(uiImage: uiImage).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).frame(maxWidth: 520)
+                }
                 if let name = message.modelName {
                     Text(name)
                         .font(.caption.weight(.medium))
