@@ -11,12 +11,15 @@ struct ChatHomeView: View {
     @State private var renameChatID: UUID?
     @State private var renameDraft = ""
     @State private var showRenameAlert = false
+    @State private var confirmDeleteChatID: UUID?
+    @State private var showDeleteChatAlert = false
     @FocusState private var composerFocused: Bool
 
     private var visibleConversations: [Conversation] {
         guard !chatSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return store.conversations }
         return store.conversations.filter { chat in
-            chat.title.localizedCaseInsensitiveContains(chatSearch) || chat.messages.contains { $0.content.localizedCaseInsensitiveContains(chatSearch) }
+            chat.title.localizedCaseInsensitiveContains(chatSearch) ||
+            chat.messages.contains { $0.content.localizedCaseInsensitiveContains(chatSearch) }
         }
     }
 
@@ -28,9 +31,7 @@ struct ChatHomeView: View {
         NavigationStack {
             ZStack {
                 Color(uiColor: .systemBackground).ignoresSafeArea()
-                IridescentBackdrop(strength: 0.10)
-                    .ignoresSafeArea()
-
+                IridescentBackdrop(strength: 0.10).ignoresSafeArea()
                 VStack(spacing: 0) {
                     workspaceHeader
                     chatContent
@@ -58,9 +59,7 @@ struct ChatHomeView: View {
                     }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        store.newChat()
-                    } label: {
+                    Button { store.newChat() } label: {
                         Image(systemName: "square.and.pencil")
                             .font(.system(size: 17, weight: .medium))
                             .frame(width: 42, height: 42)
@@ -78,16 +77,17 @@ struct ChatHomeView: View {
             .sheet(isPresented: $showSettings) { SettingsView() }
             .overlay {
                 if showChatMenu {
-                    chatDrawer
-                        .transition(.opacity)
-                        .zIndex(10)
+                    chatDrawer.transition(.opacity).zIndex(10)
                 }
             }
             .task {
                 if store.selectedID == nil { store.newChat() }
                 if store.models.isEmpty { await store.refreshModels() }
             }
-            .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
+            .alert("SzAI", isPresented: Binding(
+                get: { store.errorMessage != nil },
+                set: { if !$0 { store.errorMessage = nil } }
+            )) {
                 Button("OK") { store.errorMessage = nil }
             } message: {
                 Text(store.errorMessage ?? "")
@@ -98,8 +98,7 @@ struct ChatHomeView: View {
 
     private var workspaceHeader: some View {
         HStack {
-            Text("Чаты")
-                .font(.system(size: 16, weight: .semibold))
+            Text("Чаты").font(.system(size: 16, weight: .semibold))
             Spacer()
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
@@ -120,8 +119,13 @@ struct ChatHomeView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 26) {
-                            ForEach(chat.messages) { msg in
-                                MessageBubble(message: msg).id(msg.id)
+                            ForEach(Array(chat.messages.enumerated()), id: \.element.id) { index, msg in
+                                MessageBubble(
+                                    message: msg,
+                                    conversationID: chat.id,
+                                    isLastAssistantMessage: msg.role == "assistant" && index == chat.messages.count - 1
+                                )
+                                .id(msg.id)
                             }
                             if store.isLoading {
                                 HStack(spacing: 8) {
@@ -144,13 +148,11 @@ struct ChatHomeView: View {
             } else {
                 VStack(spacing: 14) {
                     Spacer()
-                    SzAILogo(size: 82)
-                        .shadow(color: .blue.opacity(0.18), radius: 24)
+                    SzAILogo(size: 82).shadow(color: .blue.opacity(0.18), radius: 24)
                     Text("Чем могу помочь?")
                         .font(.system(size: 27, weight: .semibold, design: .rounded))
                     Text("Выберите бесплатную модель и начните диалог")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
+                        .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     modelChip
                     Spacer()
                     Spacer(minLength: 8)
@@ -191,13 +193,19 @@ struct ChatHomeView: View {
                 }
                 .buttonStyle(.plain)
                 Spacer()
-                Text("Только бесплатные модели")
-                    .font(.caption2).foregroundStyle(.tertiary)
+                Text("Только бесплатные модели").font(.caption2).foregroundStyle(.tertiary)
             }
             HStack(alignment: .bottom, spacing: 10) {
                 Menu {
                     Button { showSettings = true } label: { Label("Настройки", systemImage: "gearshape") }
                     Button { showModels = true } label: { Label("Выбрать модель", systemImage: "cpu") }
+                    if let chatID = store.selectedID, let chat = store.selectedConversation, !chat.messages.isEmpty {
+                        Button(role: .destructive) {
+                            store.clearChat(chatID)
+                        } label: {
+                            Label("Очистить текущий чат", systemImage: "eraser")
+                        }
+                    }
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 20, weight: .medium))
@@ -226,18 +234,17 @@ struct ChatHomeView: View {
             Text("Бесплатные модели • SzAI может ошибаться")
                 .font(.caption2).foregroundStyle(.tertiary)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 6)
         .background(.regularMaterial)
     }
 
     private var chatDrawer: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Color.black.opacity(0.48)
-                    .ignoresSafeArea()
-                    .onTapGesture { withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) { showChatMenu = false } }
+                Color.black.opacity(0.48).ignoresSafeArea()
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.36, dampingFraction: 0.88)) { showChatMenu = false }
+                    }
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 10) {
                         SzAILogo(size: 38)
@@ -269,6 +276,7 @@ struct ChatHomeView: View {
 
                     Text("ИСТОРИЯ").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
                         .padding(.horizontal, 18).padding(.bottom, 8)
+
                     HStack(spacing: 8) {
                         Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                         TextField("Поиск по чатам", text: $chatSearch)
@@ -276,12 +284,15 @@ struct ChatHomeView: View {
                             .textInputAutocapitalization(.never)
                             .autocorrectionDisabled()
                         if !chatSearch.isEmpty {
-                            Button { chatSearch = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                            Button { chatSearch = "" } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                            }
                         }
                     }
                     .padding(11)
                     .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 13))
                     .padding(.horizontal, 12).padding(.bottom, 10)
+
                     ScrollView {
                         LazyVStack(spacing: 5) {
                             ForEach(visibleConversations) { chat in
@@ -290,8 +301,7 @@ struct ChatHomeView: View {
                                     withAnimation { showChatMenu = false }
                                 } label: {
                                     HStack(spacing: 10) {
-                                        Image(systemName: "bubble.left")
-                                            .font(.system(size: 14)).foregroundStyle(.secondary)
+                                        Image(systemName: "bubble.left").font(.system(size: 14)).foregroundStyle(.secondary)
                                         VStack(alignment: .leading, spacing: 3) {
                                             Text(chat.title).font(.subheadline.weight(.medium)).lineLimit(1).foregroundStyle(.primary)
                                             Text(chat.messages.last?.content ?? "Пустой чат")
@@ -312,8 +322,28 @@ struct ChatHomeView: View {
                                         renameChatID = chat.id
                                         renameDraft = chat.title
                                         showRenameAlert = true
-                                    } label: { Label("Переименовать", systemImage: "pencil") }
-                                    Button(role: .destructive) { store.delete(chat.id) } label: { Label("Удалить чат", systemImage: "trash") }
+                                    } label: {
+                                        Label("Переименовать", systemImage: "pencil")
+                                    }
+                                    Button {
+                                        UIPasteboard.general.string = chat.messages.map {
+                                            ($0.role == "user" ? "Вы" : "SzAI") + ": " + $0.content
+                                        }.joined(separator: "\n\n")
+                                    } label: {
+                                        Label("Копировать весь чат", systemImage: "doc.on.doc")
+                                    }
+                                    if !chat.messages.isEmpty {
+                                        Button(role: .destructive) {
+                                            store.clearChat(chat.id)
+                                        } label: {
+                                            Label("Очистить чат", systemImage: "eraser")
+                                        }
+                                    }
+                                    Button(role: .destructive) {
+                                        store.delete(chat.id)
+                                    } label: {
+                                        Label("Удалить чат", systemImage: "trash")
+                                    }
                                 }
                             }
                         }
@@ -323,12 +353,11 @@ struct ChatHomeView: View {
                                 .font(.caption).foregroundStyle(.tertiary).padding(.top, 18)
                         }
                     }
+
                     Spacer(minLength: 10)
                     Button { showSettings = true; withAnimation { showChatMenu = false } } label: {
                         Label("Настройки", systemImage: "gearshape")
-                            .font(.subheadline.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .padding(14)
+                            .font(.subheadline.weight(.medium)).foregroundStyle(.secondary).padding(14)
                     }
                     .padding(.horizontal, 8).padding(.bottom, 12)
                 }
@@ -345,8 +374,7 @@ struct ChatHomeView: View {
             Button("Отмена", role: .cancel) { renameChatID = nil }
             Button("Сохранить") {
                 if let id = renameChatID {
-                    let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                    if !title.isEmpty { store.rename(id, to: title) }
+                    store.rename(id, to: renameDraft)
                 }
                 renameChatID = nil
             }
@@ -407,6 +435,9 @@ struct SzAILogo: View {
 struct MessageBubble: View {
     @EnvironmentObject private var store: ChatStore
     let message: ChatMessage
+    let conversationID: UUID
+    let isLastAssistantMessage: Bool
+
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             if message.role == "user" {
@@ -418,7 +449,14 @@ struct MessageBubble: View {
                         .contextMenu {
                             Button {
                                 UIPasteboard.general.string = message.content
-                            } label: { Label("Копировать сообщение", systemImage: "doc.on.doc") }
+                            } label: {
+                                Label("Копировать сообщение", systemImage: "doc.on.doc")
+                            }
+                            Button(role: .destructive) {
+                                store.deleteMessage(message.id, from: conversationID)
+                            } label: {
+                                Label("Удалить сообщение", systemImage: "trash")
+                            }
                         }
                 }
             } else {
@@ -426,25 +464,37 @@ struct MessageBubble: View {
                     Image(uiImage: uiImage).resizable().scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).frame(maxWidth: 520)
                 }
-                if let name = message.modelName { Text(name).font(.caption.weight(.medium)).foregroundStyle(.secondary) }
+                if let name = message.modelName {
+                    Text(name).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+                }
                 Text(message.content).font(.body).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .contextMenu {
                         Button {
                             UIPasteboard.general.string = message.content
-                        } label: { Label("Копировать сообщение", systemImage: "doc.on.doc") }
-                        Button {
-                            Task { await store.regenerateLastResponse() }
-                        } label: { Label("Сгенерировать ответ заново", systemImage: "arrow.clockwise") }
-                        .disabled(store.isLoading)
+                        } label: {
+                            Label("Копировать сообщение", systemImage: "doc.on.doc")
+                        }
+                        if isLastAssistantMessage {
+                            Button {
+                                Task { await store.regenerateLastResponse(in: conversationID) }
+                            } label: {
+                                Label("Сгенерировать ответ заново", systemImage: "arrow.clockwise")
+                            }
+                            .disabled(store.isLoading)
+                        }
+                        Button(role: .destructive) {
+                            store.deleteMessage(message.id, from: conversationID)
+                        } label: {
+                            Label("Удалить сообщение", systemImage: "trash")
+                        }
                     }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
 
 private struct ThinkingDots: View {
     var body: some View {
