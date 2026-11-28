@@ -54,6 +54,34 @@ final class ChatStore: ObservableObject {
         } catch { errorMessage = error.localizedDescription }
         save()
     }
+    func regenerateLastResponse() async {
+        guard !isLoading, let id = selectedID,
+              let index = conversations.firstIndex(where: { $0.id == id }),
+              let modelID = selectedModelID ?? conversations[index].modelID,
+              conversations[index].messages.last?.role == "assistant" else { return }
+
+        conversations[index].messages.removeLast()
+        conversations[index].modelID = modelID
+        conversations[index].updatedAt = Date()
+        save()
+
+        isLoading = true
+        defer { isLoading = false }
+        do {
+            let response = try await OpenRouterClient.shared.reply(
+                model: modelID,
+                messages: conversations[index].messages
+            )
+            conversations[index].messages.append(
+                ChatMessage(role: "assistant", content: response, modelName: models.first(where: { $0.id == modelID })?.name)
+            )
+            conversations[index].updatedAt = Date()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        save()
+    }
+
     private func load() {
         if let data = UserDefaults.standard.data(forKey: storageKey), let decoded = try? JSONDecoder().decode([Conversation].self, from: data) {
             conversations = decoded.sorted { $0.updatedAt > $1.updatedAt }
