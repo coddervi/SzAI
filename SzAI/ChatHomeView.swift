@@ -403,6 +403,7 @@ struct SzAILogo: View {
 }
 
 struct MessageBubble: View {
+    @EnvironmentObject private var store: ChatStore
     let message: ChatMessage
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
@@ -412,6 +413,11 @@ struct MessageBubble: View {
                     Text(message.content).textSelection(.enabled).font(.body)
                         .padding(.horizontal, 15).padding(.vertical, 11)
                         .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .contextMenu {
+                            Button {
+                                UIPasteboard.general.string = message.content
+                            } label: { Label("Копировать сообщение", systemImage: "doc.on.doc") }
+                        }
                 }
             } else {
                 if let image = message.imageData, let uiImage = UIImage(data: image) {
@@ -425,7 +431,11 @@ struct MessageBubble: View {
                     .contextMenu {
                         Button {
                             UIPasteboard.general.string = message.content
-                        } label: { Label("Копировать ответ", systemImage: "doc.on.doc") }
+                        } label: { Label("Копировать сообщение", systemImage: "doc.on.doc") }
+                        Button {
+                            Task { await store.regenerateLastResponse() }
+                        } label: { Label("Сгенерировать ответ заново", systemImage: "arrow.clockwise") }
+                        .disabled(store.isLoading)
                     }
             }
         }
