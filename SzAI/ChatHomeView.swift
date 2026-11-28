@@ -43,7 +43,7 @@ struct ChatHomeView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { store.newChat() } label: {
-                        Image(systemName: "square.and pencil")
+                        Image(systemName: "square.and.pencil")
                             .font(.system(size: 18, weight: .medium))
                             .frame(width: 40, height: 40)
                     }
