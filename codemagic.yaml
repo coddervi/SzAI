@@ -18,16 +18,48 @@ workflows:
           cat > make_icon.swift <<'SWIFT'
           import AppKit
           import Foundation
+
           let source = URL(fileURLWithPath: "SzAI/Resources/SzAILogo.svg")
           guard let logo = NSImage(contentsOf: source) else { fatalError("SzAI logo SVG could not be loaded") }
-          let canvas = NSImage(size: NSSize(width: 1024, height: 1024))
-          canvas.lockFocus()
-          logo.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024))
-          canvas.unlockFocus()
-          guard let rep = NSBitmapImageRep(data: canvas.tiffRepresentation!), let png = rep.representation(using: .png, properties: [:]) else { fatalError("Could not rasterize SzAI logo") }
-          try png.write(to: URL(fileURLWithPath: "SzAIIcon.png"))
+
+          func renderPNG(blackBackground: Bool) throws -> Data {
+              let bitmap = NSBitmapImageRep(
+                  bitmapDataPlanes: nil,
+                  pixelsWide: 1024,
+                  pixelsHigh: 1024,
+                  bitsPerSample: 8,
+                  samplesPerPixel: 4,
+                  hasAlpha: true,
+                  isPlanar: false,
+                  colorSpaceName: .deviceRGB,
+                  bytesPerRow: 0,
+                  bitsPerPixel: 0
+              )!
+              let context = NSGraphicsContext(bitmapImageRep: bitmap)!
+              NSGraphicsContext.saveGraphicsState()
+              NSGraphicsContext.current = context
+              context.imageInterpolation = .high
+              let rect = NSRect(x: 0, y: 0, width: 1024, height: 1024)
+              NSColor.clear.set()
+              rect.fill(using: .copy)
+              if blackBackground {
+                  NSColor.black.set()
+                  rect.fill()
+              }
+              logo.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+              context.flushGraphics()
+              NSGraphicsContext.restoreGraphicsState()
+              guard let png = bitmap.representation(using: .png, properties: [:]) else {
+                  fatalError("Could not rasterize SzAI logo")
+              }
+              return png
+          }
+
+          try renderPNG(blackBackground: false).write(to: URL(fileURLWithPath: "SzAILogo.png"))
+          try renderPNG(blackBackground: true).write(to: URL(fileURLWithPath: "SzAIIcon.png"))
           SWIFT
           swift make_icon.swift
+          cp SzAILogo.png "$APP_PATH/SzAILogo.png"
           cp SzAIIcon.png "$APP_PATH/SzAIIcon.png"
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName SzAI" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string SzAI" "$APP_PATH/Info.plist"
           /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$APP_PATH/Info.plist" || true
