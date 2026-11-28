@@ -22,6 +22,9 @@ struct AIModel: Identifiable, Codable, Hashable {
     var isChat: Bool {
         (architecture?.outputModalities ?? ["text"]).contains("text")
     }
+    var canGenerateImages: Bool {
+        (architecture?.outputModalities ?? []).contains("image")
+    }
 }
 struct ModelCatalogResponse: Decodable { var data: [AIModel] }
 struct ChatMessage: Identifiable, Codable, Hashable {
