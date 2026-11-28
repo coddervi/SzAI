@@ -7,7 +7,18 @@ struct ChatHomeView: View {
     @State private var showChatMenu = false
     @State private var showModels = false
     @State private var showSettings = false
+    @State private var chatSearch = ""
+    @State private var renameChatID: UUID?
+    @State private var renameDraft = ""
+    @State private var showRenameAlert = false
     @FocusState private var composerFocused: Bool
+
+    private var visibleConversations: [Conversation] {
+        guard !chatSearch.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return store.conversations }
+        return store.conversations.filter { chat in
+            chat.title.localizedCaseInsensitiveContains(chatSearch) || chat.messages.contains { $0.content.localizedCaseInsensitiveContains(chatSearch) }
+        }
+    }
 
     private var modelTitle: String {
         store.models.first(where: { $0.id == store.selectedModelID })?.name ?? "Выбрать модель"
@@ -76,7 +87,18 @@ struct ChatHomeView: View {
                 if store.selectedID == nil { store.newChat() }
                 if store.models.isEmpty { await store.refreshModels() }
             }
-            .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
+            .alert("Переименовать чат", isPresented: $showRenameAlert) {
+                TextField("Название чата", text: $renameDraft)
+                Button("Отмена", role: .cancel) { renameChatID = nil }
+                Button("Сохранить") {
+                    if let id = renameChatID {
+                        let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                        if !title.isEmpty { store.rename(id, to: title) }
+                    }
+                    renameChatID = nil
+                }
+            }
+            .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } }))
                 Button("OK") { store.errorMessage = nil }
             } message: { Text(store.errorMessage ?? "") }
         }
@@ -164,6 +186,23 @@ struct ChatHomeView: View {
 
     private var composer: some View {
         VStack(spacing: 8) {
+            HStack {
+                Button { showModels = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "cpu")
+                        Text(modelTitle).lineLimit(1)
+                        Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                    }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 11).padding(.vertical, 7)
+                    .background(.ultraThinMaterial, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                Spacer()
+                Text("Только бесплатные модели")
+                    .font(.caption2).foregroundStyle(.tertiary)
+            }
             HStack(alignment: .bottom, spacing: 10) {
                 Menu {
                     Button { showSettings = true } label: { Label("Настройки", systemImage: "gearshape") }
@@ -239,9 +278,22 @@ struct ChatHomeView: View {
 
                     Text("ИСТОРИЯ").font(.caption2.weight(.bold)).foregroundStyle(.tertiary)
                         .padding(.horizontal, 18).padding(.bottom, 8)
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                        TextField("Поиск по чатам", text: $chatSearch)
+                            .font(.subheadline)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        if !chatSearch.isEmpty {
+                            Button { chatSearch = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                        }
+                    }
+                    .padding(11)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 13))
+                    .padding(.horizontal, 12).padding(.bottom, 10)
                     ScrollView {
                         LazyVStack(spacing: 5) {
-                            ForEach(store.conversations) { chat in
+                            ForEach(visibleConversations) { chat in
                                 Button {
                                     store.select(chat.id)
                                     withAnimation { showChatMenu = false }
@@ -265,11 +317,20 @@ struct ChatHomeView: View {
                                 }
                                 .buttonStyle(.plain)
                                 .contextMenu {
+                                    Button {
+                                        renameChatID = chat.id
+                                        renameDraft = chat.title
+                                        showRenameAlert = true
+                                    } label: { Label("Переименовать", systemImage: "pencil") }
                                     Button(role: .destructive) { store.delete(chat.id) } label: { Label("Удалить чат", systemImage: "trash") }
                                 }
                             }
                         }
                         .padding(.horizontal, 10)
+                        if visibleConversations.isEmpty {
+                            Text(chatSearch.isEmpty ? "Пока нет диалогов" : "Ничего не найдено")
+                                .font(.caption).foregroundStyle(.tertiary).padding(.top, 18)
+                        }
                     }
                     Spacer(minLength: 10)
                     Button { showSettings = true; withAnimation { showChatMenu = false } } label: {
@@ -361,6 +422,11 @@ struct MessageBubble: View {
                 Text(message.content).font(.body).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    .contextMenu {
+                        Button {
+                            UIPasteboard.general.string = message.content
+                        } label: { Label("Копировать ответ", systemImage: "doc.on.doc") }
+                    }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
