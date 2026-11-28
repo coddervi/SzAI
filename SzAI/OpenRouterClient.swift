@@ -30,7 +30,7 @@ final class OpenRouterClient {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
-    func reply(model: String, messages: [ChatMessage], imageMode: Bool = false) async throws -> (text: String, imageData: Data?) {
+    func reply(model: String, messages: [ChatMessage]) async throws -> String {
         guard !key.isEmpty else { throw OpenRouterError.missingKey }
         let url = base.appendingPathComponent("chat/completions")
         var request = URLRequest(url: url)
@@ -42,7 +42,6 @@ final class OpenRouterClient {
             "messages": messages.map { ["role": $0.role, "content": $0.content] },
             "stream": false
         ]
-        if imageMode { body["modalities"] = ["text", "image"] }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let (data, response) = try await URLSession.shared.data(for: request)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
@@ -51,24 +50,13 @@ final class OpenRouterClient {
         }
         struct Response: Decodable {
             struct Choice: Decodable {
-                struct Message: Decodable {
-                    struct ImageItem: Decodable { struct ImageURL: Decodable { var url: String }; var image_url: ImageURL }
-                    var content: String?
-                    var images: [ImageItem]?
-                }
+                struct Message: Decodable { var content: String? }
                 var message: Message
             }
             var choices: [Choice]
         }
         guard let message = try JSONDecoder().decode(Response.self, from: data).choices.first?.message else { throw OpenRouterError.badResponse }
-        var imageData: Data?
-        if let raw = message.images?.first?.image_url.url {
-            if raw.contains("base64,"), let encoded = raw.components(separatedBy: "base64,").last {
-                imageData = Data(base64Encoded: encoded)
-            } else if let url = URL(string: raw), let (download, _) = try? await URLSession.shared.data(from: url) {
-                imageData = download
-            }
-        }
-        return (message.content ?? "", imageData)
+        return message.content ?? ""
+
     }
 }
