@@ -29,15 +29,16 @@ struct ChatHomeView: View {
                     Button { showHistory = true } label: {
                         Image(systemName: "line.3.horizontal")
                             .font(.system(size: 18, weight: .medium))
-                            .frame(width: 40, height: 40)
-                            .contentShape(Rectangle())
+                            .frame(width: 44, height: 44)
+                            .background(.ultraThinMaterial, in: Circle())
+                            .contentShape(Circle())
                     }
                     .accessibilityLabel("История чатов")
                 }
                 ToolbarItem(placement: .principal) {
                     Button { showModels = true } label: {
                         HStack(spacing: 6) {
-                            Text(modelTitle).font(.subheadline.weight(.semibold)).lineLimit(1)
+                            Text("SzAI").font(.system(size: 18, weight: .semibold)).lineLimit(1)
                             Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
                         }
                         .frame(maxWidth: 220)
@@ -47,7 +48,8 @@ struct ChatHomeView: View {
                     Button { store.newChat() } label: {
                         Image(systemName: "square.and.pencil")
                             .font(.system(size: 18, weight: .medium))
-                            .frame(width: 40, height: 40)
+                            .frame(width: 44, height: 44)
+                            .background(.ultraThinMaterial, in: Circle())
                     }
                     .accessibilityLabel("Новый чат")
                 }
@@ -142,27 +144,28 @@ struct ChatHomeView: View {
                     .disabled(!store.models.contains(where: { $0.canGenerateImages }))
                 } label: {
                     Image(systemName: imageMode ? "photo.fill" : "plus")
-                        .font(.system(size: 18, weight: .medium))
-                        .frame(width: 42, height: 42)
-                        .background(Color(uiColor: .secondarySystemBackground), in: Circle())
+                        .font(.system(size: 21, weight: .medium))
+                        .foregroundStyle(.blue)
+                        .frame(width: 44, height: 44)
+                        .background(.ultraThinMaterial, in: Circle())
                 }
                 .accessibilityLabel("Инструменты и настройки")
 
                 TextField(imageMode ? "Опишите изображение" : "Сообщение SzAI", text: $draft, axis: .vertical)
                     .lineLimit(1...7)
                     .focused($composerFocused)
-                    .padding(.horizontal, 14)
+                    .padding(.horizontal, 15)
                     .padding(.vertical, 11)
-                    .frame(minHeight: 44)
-                    .background(Color(uiColor: .secondarySystemBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .frame(minHeight: 48)
+                    .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
                     .submitLabel(.send)
                     .onSubmit(sendDraft)
 
                 Button(action: sendDraft) {
                     Image(systemName: store.isLoading ? "stop.fill" : "arrow.up")
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.secondary : Color(uiColor: .systemBackground))
-                        .frame(width: 42, height: 42)
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
                         .background(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color(uiColor: .tertiarySystemFill) : Color(uiColor: .label), in: Circle())
                 }
                 .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.selectedModelID == nil || store.isLoading)
@@ -173,9 +176,9 @@ struct ChatHomeView: View {
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 12)
-        .padding(.top, 10)
-        .padding(.bottom, 6)
+        .padding(.horizontal, 18)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
         .background(Color(uiColor: .systemBackground))
     }
 
