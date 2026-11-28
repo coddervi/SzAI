@@ -87,17 +87,6 @@ struct ChatHomeView: View {
                 if store.selectedID == nil { store.newChat() }
                 if store.models.isEmpty { await store.refreshModels() }
             }
-            .alert("Переименовать чат", isPresented: $showRenameAlert) {
-                TextField("Название чата", text: $renameDraft)
-                Button("Отмена", role: .cancel) { renameChatID = nil }
-                Button("Сохранить") {
-                    if let id = renameChatID {
-                        let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if !title.isEmpty { store.rename(id, to: title) }
-                    }
-                    renameChatID = nil
-                }
-            }
             .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } }))
                 Button("OK") { store.errorMessage = nil }
             } message: { Text(store.errorMessage ?? "") }
@@ -348,6 +337,17 @@ struct ChatHomeView: View {
                 .transition(.move(edge: .leading))
             }
             .ignoresSafeArea()
+        }
+        .alert("Переименовать чат", isPresented: $showRenameAlert) {
+            TextField("Название чата", text: $renameDraft)
+            Button("Отмена", role: .cancel) { renameChatID = nil }
+            Button("Сохранить") {
+                if let id = renameChatID {
+                    let title = renameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !title.isEmpty { store.rename(id, to: title) }
+                }
+                renameChatID = nil
+            }
         }
     }
 
