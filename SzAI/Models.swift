@@ -1,0 +1,39 @@
+import Foundation
+
+struct AIModel: Identifiable, Codable, Hashable {
+    var id: String
+    var name: String
+    var description: String?
+    var contextLength: Int?
+    var pricing: Pricing?
+    var architecture: Architecture?
+    struct Pricing: Codable, Hashable {
+        var prompt: String?
+        var completion: String?
+    }
+    struct Architecture: Codable, Hashable {
+        var modality: String?
+        var inputModalities: [String]?
+        var outputModalities: [String]?
+    }
+    var isFree: Bool {
+        Double(pricing?.prompt ?? "1") == 0 && Double(pricing?.completion ?? "1") == 0
+    }
+    var isChat: Bool {
+        (architecture?.outputModalities ?? ["text"]).contains("text")
+    }
+}
+struct ModelCatalogResponse: Decodable { var data: [AIModel] }
+struct ChatMessage: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var role: String
+    var content: String
+    var modelName: String?
+}
+struct Conversation: Identifiable, Codable, Hashable {
+    var id = UUID()
+    var title: String
+    var messages: [ChatMessage] = []
+    var modelID: String?
+    var updatedAt = Date()
+}

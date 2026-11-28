@@ -1,0 +1,56 @@
+import Foundation
+
+@MainActor
+final class ChatStore: ObservableObject {
+    @Published var conversations: [Conversation] = []
+    @Published var selectedID: UUID?
+    @Published var models: [AIModel] = []
+    @Published var selectedModelID: String?
+    @Published var isLoading = false
+    @Published var errorMessage: String?
+    private let storageKey = "szai.chats.v1"
+
+    var selectedConversation: Conversation? { conversations.first { $0.id == selectedID } }
+    init() { load() }
+    func newChat() {
+        let c = Conversation(title: "Новый чат")
+        conversations.insert(c, at: 0); selectedID = c.id; selectedModelID = nil
+        save()
+    }
+    func select(_ id: UUID) { selectedID = id; selectedModelID = conversations.first(where: {$0.id == id})?.modelID }
+    func rename(_ id: UUID, to title: String) {
+        guard let i = conversations.firstIndex(where: {$0.id == id}) else { return }
+        conversations[i].title = title; save()
+    }
+    func delete(_ id: UUID) {
+        conversations.removeAll { $0.id == id }
+        if selectedID == id { selectedID = conversations.first?.id }
+        save()
+    }
+    func refreshModels() async {
+        do { models = try await OpenRouterClient.shared.models() }
+        catch { errorMessage = error.localizedDescription }
+    }
+    func send(_ text: String) async {
+        guard let id = selectedID, let modelID = selectedModelID, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let index = conversations.firstIndex(where: {$0.id == id}) else { return }
+        conversations[index].messages.append(ChatMessage(role: "user", content: text))
+        if conversations[index].title == "Новый чат" { conversations[index].title = String(text.prefix(42)) }
+        conversations[index].modelID = modelID
+        conversations[index].updatedAt = Date()
+        save()
+        isLoading = true; defer { isLoading = false }
+        do {
+            let response = try await OpenRouterClient.shared.reply(model: modelID, messages: conversations[index].messages)
+            conversations[index].messages.append(ChatMessage(role: "assistant", content: response, modelName: models.first(where: {$0.id == modelID})?.name))
+        } catch { errorMessage = error.localizedDescription }
+        save()
+    }
+    private func load() {
+        if let data = UserDefaults.standard.data(forKey: storageKey), let decoded = try? JSONDecoder().decode([Conversation].self, from: data) {
+            conversations = decoded.sorted { $0.updatedAt > $1.updatedAt }
+        }
+        selectedID = conversations.first?.id
+    }
+    private func save() { if let data = try? JSONEncoder().encode(conversations) { UserDefaults.standard.set(data, forKey: storageKey) } }
+}

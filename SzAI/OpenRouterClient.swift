@@ -1,0 +1,52 @@
+import Foundation
+
+enum OpenRouterError: LocalizedError {
+    case missingKey, badResponse, api(String)
+    var errorDescription: String? {
+        switch self {
+        case .missingKey: return "Добавьте API-ключ OpenRouter в Настройки."
+        case .badResponse: return "Некорректный ответ сервера."
+        case .api(let text): return text
+        }
+    }
+}
+
+final class OpenRouterClient {
+    static let shared = OpenRouterClient()
+    private let base = URL(string: "https://openrouter.ai/api/v1")!
+    private var key: String { KeyStore.get() ?? "" }
+
+    func models() async throws -> [AIModel] {
+        var request = URLRequest(url: base.appendingPathComponent("models"))
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        let (data, _) = try await URLSession.shared.data(for: request)
+        let decoded = try JSONDecoder().decode(ModelCatalogResponse.self, from: data)
+        return decoded.data.filter { $0.isFree && $0.isChat }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    func reply(model: String, messages: [ChatMessage]) async throws -> String {
+        guard !key.isEmpty else { throw OpenRouterError.missingKey }
+        let url = base.appendingPathComponent("chat/completions")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let body: [String: Any] = [
+            "model": model,
+            "messages": messages.map { ["role": $0.role, "content": $0.content] },
+            "stream": false
+        ]
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            let text = String(data: data, encoding: .utf8) ?? "Request failed (\(http.statusCode))"
+            throw OpenRouterError.api(text)
+        }
+        struct Response: Decodable {
+            struct Choice: Decodable { struct Message: Decodable { var content: String? }; var message: Message }
+            var choices: [Choice]
+        }
+        guard let content = try JSONDecoder().decode(Response.self, from: data).choices.first?.message.content else { throw OpenRouterError.badResponse }
+        return content
+    }
+}
