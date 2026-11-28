@@ -17,14 +17,11 @@ struct AIModel: Identifiable, Codable, Hashable {
         var outputModalities: [String]?
     }
     var isFree: Bool {
-        Double(pricing?.prompt ?? "1") == 0 && Double(pricing?.completion ?? "1") == 0
+        guard let prompt = Double(pricing?.prompt ?? ""), let completion = Double(pricing?.completion ?? "") else { return id.hasSuffix(":free") }
+        return prompt == 0 && completion == 0
     }
-    var isChat: Bool {
-        (architecture?.outputModalities ?? ["text"]).contains("text")
-    }
-    var canGenerateImages: Bool {
-        (architecture?.outputModalities ?? []).contains("image")
-    }
+    var isChat: Bool { (architecture?.outputModalities ?? ["text"]).contains("text") }
+    var canGenerateImages: Bool { (architecture?.outputModalities ?? []).contains("image") }
 }
 struct ModelCatalogResponse: Decodable { var data: [AIModel] }
 struct ChatMessage: Identifiable, Codable, Hashable {
