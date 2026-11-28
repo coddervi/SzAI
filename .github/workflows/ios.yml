@@ -7,18 +7,23 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Build unsigned iOS app
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          xcodebuild -project SzAI.xcodeproj -scheme SzAI -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build" CODE_SIGNING_ALLOWED=NO OPENROUTER_API_KEY="$OPENROUTER_API_KEY" build
+          xcodebuild -project SzAI.xcodeproj -scheme SzAI -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build" CODE_SIGNING_ALLOWED=NO build
           APP_PATH="$PWD/build/Build/Products/Release-iphoneos/SzAI.app"
           if [ ! -d "$APP_PATH" ]; then
             echo "SzAI.app not found after build"
             exit 1
+          fi
+          if [ -n "$OPENROUTER_API_KEY" ]; then
+            /usr/libexec/PlistBuddy -c "Add :OPENROUTER_API_KEY string $OPENROUTER_API_KEY" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :OPENROUTER_API_KEY $OPENROUTER_API_KEY" "$APP_PATH/Info.plist"
+          else
+            echo "OPENROUTER_API_KEY secret is not set; building without embedded API key."
           fi
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
