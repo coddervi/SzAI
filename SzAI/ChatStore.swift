@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 
 @MainActor
 final class ChatStore: ObservableObject {
@@ -41,6 +42,7 @@ final class ChatStore: ObservableObject {
         save()
         isLoading = true; defer { isLoading = false }
         do {
+            // Send full chat history (including previous assistant turns) for cross-model continuity.
             let response = try await OpenRouterClient.shared.reply(model: modelID, messages: conversations[index].messages)
             conversations[index].messages.append(ChatMessage(role: "assistant", content: response, modelName: models.first(where: {$0.id == modelID})?.name))
         } catch { errorMessage = error.localizedDescription }
