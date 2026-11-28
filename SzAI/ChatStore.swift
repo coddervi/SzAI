@@ -32,7 +32,7 @@ final class ChatStore: ObservableObject {
         do { models = try await OpenRouterClient.shared.models() }
         catch { errorMessage = error.localizedDescription }
     }
-    func send(_ text: String, imageMode: Bool = false) async {
+    func send(_ text: String) async {
         guard let id = selectedID, let modelID = selectedModelID, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let index = conversations.firstIndex(where: {$0.id == id}) else { return }
         conversations[index].messages.append(ChatMessage(role: "user", content: text))
@@ -43,7 +43,7 @@ final class ChatStore: ObservableObject {
         isLoading = true; defer { isLoading = false }
         do {
             // Send full chat history (including previous assistant turns) for cross-model continuity.
-            let response = try await OpenRouterClient.shared.reply(model: modelID, messages: conversations[index].messages, imageMode: imageMode)
+            let response = try await OpenRouterClient.shared.reply(model: modelID, messages: conversations[index].messages)
             conversations[index].messages.append(ChatMessage(role: "assistant", content: response.text, modelName: models.first(where: {$0.id == modelID})?.name, imageData: response.imageData))
         } catch { errorMessage = error.localizedDescription }
         save()
