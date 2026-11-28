@@ -4,12 +4,10 @@ struct ModelPickerView: View {
     @EnvironmentObject var store: ChatStore
     @Environment(\.dismiss) var dismiss
     @State private var search = ""
-    var imageOnly: Bool = false
 
     private var filtered: [AIModel] {
         store.models.filter { model in
-            (!imageOnly || model.canGenerateImages) &&
-            (search.isEmpty || model.name.localizedCaseInsensitiveContains(search) || model.id.localizedCaseInsensitiveContains(search))
+            search.isEmpty || model.name.localizedCaseInsensitiveContains(search) || model.id.localizedCaseInsensitiveContains(search)
         }
     }
 
@@ -46,14 +44,14 @@ struct ModelPickerView: View {
             .overlay {
                 if filtered.isEmpty {
                     ContentUnavailableView(
-                        imageOnly ? "Нет бесплатных моделей для фото" : "Модели не найдены",
+                        "Модели не найдены",
                         systemImage: "cpu",
                         description: Text("Обнови каталог OpenRouter и попробуй снова.")
                     )
                 }
             }
             .searchable(text: $search, prompt: "Поиск моделей")
-            .navigationTitle(imageOnly ? "Бесплатные модели фото (\(filtered.count))" : "Бесплатные модели (\(filtered.count))")
+            .navigationTitle("Бесплатные модели (\(filtered.count))")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Обновить") { Task { await store.refreshModels() } }
