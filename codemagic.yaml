@@ -1,0 +1,50 @@
+workflows:
+  szai-ios:
+    name: SzAI iOS unsigned IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        APP_NAME: SzAI
+        APP_PATH: build/Build/Products/Release-iphoneos/SzAI.app
+    scripts:
+      - name: Build unsigned iOS app
+        script: |
+          xcodebuild -project SzAI.xcodeproj -scheme SzAI -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build" CODE_SIGNING_ALLOWED=NO build
+      - name: Apply SzAI icon and bundle settings
+        script: |
+          test -d "$APP_PATH"
+          cat > make_icon.swift <<'SWIFT'
+          import AppKit
+          import Foundation
+          let source = URL(fileURLWithPath: "SzAI/Resources/SzAILogo.svg")
+          guard let logo = NSImage(contentsOf: source) else { fatalError("SzAI logo SVG could not be loaded") }
+          let canvas = NSImage(size: NSSize(width: 1024, height: 1024))
+          canvas.lockFocus()
+          logo.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024))
+          canvas.unlockFocus()
+          guard let rep = NSBitmapImageRep(data: canvas.tiffRepresentation!), let png = rep.representation(using: .png, properties: [:]) else { fatalError("Could not rasterize SzAI logo") }
+          try png.write(to: URL(fileURLWithPath: "SzAIIcon.png"))
+          SWIFT
+          swift make_icon.swift
+          cp SzAIIcon.png "$APP_PATH/SzAIIcon.png"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName SzAI" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string SzAI" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string SzAIIcon" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 SzAIIcon" "$APP_PATH/Info.plist"
+          if [ -n "${OPENROUTER_API_KEY:-}" ]; then
+            /usr/libexec/PlistBuddy -c "Add :OPENROUTER_API_KEY string $OPENROUTER_API_KEY" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :OPENROUTER_API_KEY $OPENROUTER_API_KEY" "$APP_PATH/Info.plist"
+          else
+            echo "OPENROUTER_API_KEY is not configured in Codemagic."
+          fi
+      - name: Package unsigned IPA
+        script: |
+          rm -rf Payload SzAI-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -qry SzAI-unsigned.ipa Payload
+    artifacts:
+      - SzAI-unsigned.ipa
+    publishing: {}
