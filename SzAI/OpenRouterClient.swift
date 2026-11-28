@@ -18,10 +18,16 @@ final class OpenRouterClient {
 
     func models() async throws -> [AIModel] {
         var request = URLRequest(url: base.appendingPathComponent("models"))
-        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        let (data, _) = try await URLSession.shared.data(for: request)
+        if !key.isEmpty { request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization") }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw OpenRouterError.api("Не удалось загрузить каталог моделей (\(http.statusCode)).")
+        }
         let decoded = try JSONDecoder().decode(ModelCatalogResponse.self, from: data)
-        return decoded.data.filter { $0.isFree && $0.isChat }.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        // Keep every model whose published prompt and completion prices are both zero.
+        // Include image-output models even when they are not listed as ordinary chat models.
+        return decoded.data.filter { $0.isFree && ($0.isChat || $0.canGenerateImages) }
+            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
     func reply(model: String, messages: [ChatMessage], imageMode: Bool = false) async throws -> (text: String, imageData: Data?) {
@@ -44,14 +50,24 @@ final class OpenRouterClient {
             throw OpenRouterError.api(text)
         }
         struct Response: Decodable {
-            struct Choice: Decodable { struct Message: Decodable { struct ImageItem: Decodable { struct ImageURL: Decodable { var url: String }; var image_url: ImageURL }; var content: String?; var images: [ImageItem]? }; var message: Message }
+            struct Choice: Decodable {
+                struct Message: Decodable {
+                    struct ImageItem: Decodable { struct ImageURL: Decodable { var url: String }; var image_url: ImageURL }
+                    var content: String?
+                    var images: [ImageItem]?
+                }
+                var message: Message
+            }
             var choices: [Choice]
         }
         guard let message = try JSONDecoder().decode(Response.self, from: data).choices.first?.message else { throw OpenRouterError.badResponse }
         var imageData: Data?
         if let raw = message.images?.first?.image_url.url {
-            if let encoded = raw.components(separatedBy: "base64,").last, raw.contains("base64,") { imageData = Data(base64Encoded: encoded) }
-            else if let url = URL(string: raw), let (download, _) = try? await URLSession.shared.data(from: url) { imageData = download }
+            if raw.contains("base64,"), let encoded = raw.components(separatedBy: "base64,").last {
+                imageData = Data(base64Encoded: encoded)
+            } else if let url = URL(string: raw), let (download, _) = try? await URLSession.shared.data(from: url) {
+                imageData = download
+            }
         }
         return (message.content ?? "", imageData)
     }
