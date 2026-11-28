@@ -14,7 +14,7 @@ struct SettingsView: View {
                     Text("Ключ задаётся при сборке приложения. Он встроен в IPA и может быть извлечён из приложения, поэтому используйте тестовый ключ и лимиты.")
                         .font(.footnote).foregroundStyle(.secondary)
                     Link("OpenRouter: управление ключами", destination: URL(string: "https://openrouter.ai/settings/keys")!)
-                    Button("Обновить список моделей") { Task { await OpenRouterClient.shared.models() } }
+                    Button("Обновить список моделей") { Task { _ = try? await OpenRouterClient.shared.models() } }
                 }
                 Section("SzAI") {
                     Text("Все нейросети. Одно пространство.")
