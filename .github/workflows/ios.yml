@@ -23,26 +23,13 @@ jobs:
           cat > make_icon.swift <<'SWIFT'
           import AppKit
           import Foundation
-          let size = 1024
-          let image = NSImage(size: NSSize(width: size, height: size))
-          image.lockFocus()
-          let rect = NSRect(x: 0, y: 0, width: size, height: size)
-          NSGradient(colors: [NSColor(calibratedRed: 0.055, green: 0.07, blue: 0.16, alpha: 1), NSColor(calibratedRed: 0.17, green: 0.09, blue: 0.32, alpha: 1)])!.draw(in: rect, angle: 45)
-          let glow = NSBezierPath(ovalIn: NSRect(x: 170, y: 170, width: 684, height: 684))
-          NSGradient(colors: [NSColor(calibratedRed: 0.34, green: 0.24, blue: 0.98, alpha: 0.96), NSColor(calibratedRed: 0.04, green: 0.72, blue: 0.88, alpha: 0.92)])!.draw(in: glow, angle: 135)
-          let mark = NSBezierPath()
-          mark.lineWidth = 74
-          mark.lineCapStyle = .round
-          mark.lineJoinStyle = .round
-          mark.move(to: NSPoint(x: 690, y: 690))
-          mark.curve(to: NSPoint(x: 350, y: 690), controlPoint1: NSPoint(x: 560, y: 850), controlPoint2: NSPoint(x: 310, y: 840))
-          mark.curve(to: NSPoint(x: 680, y: 340), controlPoint1: NSPoint(x: 180, y: 540), controlPoint2: NSPoint(x: 810, y: 500))
-          mark.curve(to: NSPoint(x: 420, y: 350), controlPoint1: NSPoint(x: 570, y: 190), controlPoint2: NSPoint(x: 390, y: 200))
-          NSColor.white.withAlphaComponent(0.98).setStroke()
-          mark.stroke()
-          image.unlockFocus()
-          let rep = NSBitmapImageRep(data: image.tiffRepresentation!)!
-          let png = rep.representation(using: .png, properties: [:])!
+          let source = URL(fileURLWithPath: "SzAI/Resources/SzAILogo.svg")
+          guard let logo = NSImage(contentsOf: source) else { fatalError("SzAI logo SVG could not be loaded") }
+          let canvas = NSImage(size: NSSize(width: 1024, height: 1024))
+          canvas.lockFocus()
+          logo.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024))
+          canvas.unlockFocus()
+          guard let rep = NSBitmapImageRep(data: canvas.tiffRepresentation!), let png = rep.representation(using: .png, properties: [:]) else { fatalError("Could not rasterize SzAI logo") }
           try png.write(to: URL(fileURLWithPath: "SzAIIcon.png"))
           SWIFT
           swift make_icon.swift
@@ -51,7 +38,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$APP_PATH/Info.plist" || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$APP_PATH/Info.plist" || true
           /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string SzAIIcon.png" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 SzAIIcon.png" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string SzAIIcon" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 SzAIIcon" "$APP_PATH/Info.plist"
           if [ -n "$OPENROUTER_API_KEY" ]; then
             /usr/libexec/PlistBuddy -c "Add :OPENROUTER_API_KEY string $OPENROUTER_API_KEY" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :OPENROUTER_API_KEY $OPENROUTER_API_KEY" "$APP_PATH/Info.plist"
           else
