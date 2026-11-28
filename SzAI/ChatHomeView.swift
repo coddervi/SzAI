@@ -84,7 +84,7 @@ struct ChatHomeView: View {
                         .zIndex(10)
                 }
             }
-            .task { if store.models.isEmpty { await store.refreshModels() } }
+            .task {\n                if store.selectedID == nil { store.newChat() }\n                if store.models.isEmpty { await store.refreshModels() }\n            }
             .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
                 Button("OK") { store.errorMessage = nil }
             } message: { Text(store.errorMessage ?? "") }
@@ -398,7 +398,7 @@ struct ChatHomeView: View {
                 }
                 .frame(width: min(330, geo.size.width * 0.86), height: geo.size.height)
                 .background(.regularMaterial)
-                .clipShape(UnevenRoundedRectangle(topTrailingRadius: 28, bottomTrailingRadius: 28))
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .shadow(color: .black.opacity(0.28), radius: 30, x: 12)
                 .transition(.move(edge: .leading))
             }
