@@ -16,9 +16,10 @@ struct ModelPickerView: View {
             List {
                 ForEach(filtered) { model in
                     Button {
-                        store.selectedModelID = model.id
-                        if let id = store.selectedID, let i = store.conversations.firstIndex(where: { $0.id == id }) {
-                            store.conversations[i].modelID = model.id
+                        if let id = store.selectedID {
+                            store.setModel(model.id, for: id)
+                        } else {
+                            store.selectedModelID = model.id
                         }
                         dismiss()
                     } label: {
