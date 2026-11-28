@@ -1,20 +1,27 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @State private var key = KeyStore.get() ?? ""
-    @Environment(\.dismiss) var dismiss
+    private var hasKey: Bool { KeyStore.get()?.isEmpty == false }
     var body: some View {
         NavigationStack {
             Form {
                 Section("OpenRouter") {
-                    SecureField("API key (sk-or-...)", text: $key)
-                    Text("Ключ хранится локально в Keychain и не включается в сборку. Используйте свой ключ OpenRouter.")
+                    HStack {
+                        Label(hasKey ? "API-ключ встроен" : "API-ключ не настроен",
+                             systemImage: hasKey ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                            .foregroundStyle(hasKey ? .green : .orange)
+                    }
+                    Text("Ключ задаётся при сборке приложения. Он встроен в IPA и может быть извлечён из приложения, поэтому используйте тестовый ключ и лимиты.")
                         .font(.footnote).foregroundStyle(.secondary)
-                    Link("Создать API-ключ", destination: URL(string: "https://openrouter.ai/settings/keys")!)
+                    Link("OpenRouter: управление ключами", destination: URL(string: "https://openrouter.ai/settings/keys")!)
+                    Button("Обновить список моделей") { Task { await OpenRouterClient.shared.models() } }
                 }
-                Section { Button("Сохранить ключ") { KeyStore.set(key.trimmingCharacters(in: .whitespacesAndNewlines)); dismiss() } }
-            }.navigationTitle("Настройки")
-                .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Готово") { dismiss() } } }
+                Section("SzAI") {
+                    Text("Все нейросети. Одно пространство.")
+                    Text("История чатов хранится локально на устройстве.")
+                }
+            }
+            .navigationTitle("Настройки")
         }
     }
 }
