@@ -1,21 +1,12 @@
 import Foundation
-import Security
 
+/// API key is injected at build time and compiled into the app's Info.plist.
+/// Set OPENROUTER_API_KEY in the build environment (GitHub Actions secret).
 enum KeyStore {
-    private static let service = "app.szai.openrouter"
-    private static let account = "api-key"
     static func get() -> String? {
-        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account, kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
-        var result: AnyObject?
-        guard SecItemCopyMatching(q as CFDictionary, &result) == errSecSuccess, let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
-    }
-    static func set(_ value: String) {
-        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
-        SecItemDelete(q as CFDictionary)
-        guard !value.isEmpty else { return }
-        var add = q
-        add[kSecValueData as String] = value.data(using: .utf8)
-        SecItemAdd(add as CFDictionary, nil)
+        let value = Bundle.main.object(forInfoDictionaryKey: "OPENROUTER_API_KEY") as? String
+        let key = value?.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let key, !key.isEmpty, key != "$(OPENROUTER_API_KEY)" else { return nil }
+        return key
     }
 }
