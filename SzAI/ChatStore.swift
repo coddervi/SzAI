@@ -50,7 +50,7 @@ final class ChatStore: ObservableObject {
         do {
             // Send full chat history (including previous assistant turns) for cross-model continuity.
             let response = try await OpenRouterClient.shared.reply(model: modelID, messages: conversations[index].messages)
-            conversations[index].messages.append(ChatMessage(role: "assistant", content: response.text, modelName: models.first(where: {$0.id == modelID})?.name, imageData: response.imageData))
+            conversations[index].messages.append(ChatMessage(role: "assistant", content: response, modelName: models.first(where: {$0.id == modelID})?.name))
         } catch { errorMessage = error.localizedDescription }
         save()
     }
