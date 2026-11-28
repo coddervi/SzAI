@@ -84,7 +84,10 @@ struct ChatHomeView: View {
                         .zIndex(10)
                 }
             }
-            .task {\n                if store.selectedID == nil { store.newChat() }\n                if store.models.isEmpty { await store.refreshModels() }\n            }
+            .task {
+                if store.selectedID == nil { store.newChat() }
+                if store.models.isEmpty { await store.refreshModels() }
+            }
             .alert("SzAI", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.errorMessage = nil } })) {
                 Button("OK") { store.errorMessage = nil }
             } message: { Text(store.errorMessage ?? "") }
