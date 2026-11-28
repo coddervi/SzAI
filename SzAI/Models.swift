@@ -17,7 +17,10 @@ struct AIModel: Identifiable, Codable, Hashable {
         var outputModalities: [String]?
     }
     var isFree: Bool {
-        guard let prompt = Double(pricing?.prompt ?? ""), let completion = Double(pricing?.completion ?? "") else { return id.hasSuffix(":free") }
+        // OpenRouter marks many free variants with :free; also accept explicitly zero-priced models.
+        if id.lowercased().hasSuffix(":free") { return true }
+        guard let prompt = Double(pricing?.prompt ?? ""),
+              let completion = Double(pricing?.completion ?? "") else { return false }
         return prompt == 0 && completion == 0
     }
     var isChat: Bool { (architecture?.outputModalities ?? ["text"]).contains("text") }
