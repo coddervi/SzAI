@@ -190,12 +190,21 @@ struct ChatHomeView: View {
 
 struct SzAILogo: View {
     var size: CGFloat = 40
+    private var logo: UIImage? {
+        guard let path = Bundle.main.path(forResource: "SzAIIcon", ofType: "png") else { return nil }
+        return UIImage(contentsOfFile: path)
+    }
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: size * 0.30, style: .continuous)
-                .fill(LinearGradient(colors: [Color(red: 0.35, green: 0.22, blue: 0.92), Color(red: 0.10, green: 0.68, blue: 0.88)], startPoint: .topLeading, endPoint: .bottomTrailing))
-            Image(systemName: "sparkle").font(.system(size: size * 0.48, weight: .semibold)).foregroundStyle(.white)
-        }.frame(width: size, height: size).accessibilityLabel("SzAI")
+        Group {
+            if let logo {
+                Image(uiImage: logo).resizable().aspectRatio(contentMode: .fit)
+            } else {
+                Image(systemName: "S").font(.system(size: size * 0.7, weight: .bold, design: .serif))
+                    .foregroundStyle(.white).frame(width: size, height: size).background(.black)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityLabel("SzAI")
     }
 }
 
