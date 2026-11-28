@@ -1,21 +1,14 @@
 import SwiftUI
 import UIKit
 
-private enum SzAITab: String, CaseIterable {
-    case chat = "Чаты"
-    case images = "Создать фото"
-}
-
 struct ChatHomeView: View {
     @EnvironmentObject var store: ChatStore
     @State private var draft = ""
     @State private var showChatMenu = false
     @State private var showModels = false
     @State private var showSettings = false
-    @State private var activeTab: SzAITab = .chat
     @FocusState private var composerFocused: Bool
 
-    private var imageModels: [AIModel] { store.models.filter { $0.canGenerateImages } }
     private var modelTitle: String {
         store.models.first(where: { $0.id == store.selectedModelID })?.name ?? "Выбрать модель"
     }
@@ -24,16 +17,12 @@ struct ChatHomeView: View {
         NavigationStack {
             ZStack {
                 Color(uiColor: .systemBackground).ignoresSafeArea()
-                IridescentBackdrop(strength: activeTab == .images ? 0.24 : 0.10)
+                IridescentBackdrop(strength: 0.10)
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    workspaceTabs
-                    if activeTab == .chat {
-                        chatContent
-                    } else {
-                        imageCreationContent
-                    }
+                    workspaceHeader
+                    chatContent
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .safeAreaInset(edge: .bottom, spacing: 0) { composer }
@@ -59,20 +48,19 @@ struct ChatHomeView: View {
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        if activeTab == .chat { store.newChat() }
-                        else { draft = "" }
+                        store.newChat()
                     } label: {
-                        Image(systemName: activeTab == .chat ? "square.and.pencil" : "arrow.counterclockwise")
+                        Image(systemName: "square.and.pencil")
                             .font(.system(size: 17, weight: .medium))
                             .frame(width: 42, height: 42)
                             .background(.ultraThinMaterial, in: Circle())
                     }
-                    .accessibilityLabel(activeTab == .chat ? "Новый чат" : "Очистить описание")
+                    .accessibilityLabel("Новый чат")
                 }
             }
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .sheet(isPresented: $showModels) {
-                ModelPickerView(imageOnly: activeTab == .images).environmentObject(store)
+                ModelPickerView().environmentObject(store)
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
@@ -95,32 +83,11 @@ struct ChatHomeView: View {
         .preferredColorScheme(.dark)
     }
 
-    private var workspaceTabs: some View {
-        HStack(spacing: 8) {
-            ForEach(SzAITab.allCases, id: \.self) { tab in
-                Button {
-                    composerFocused = false
-                    withAnimation(.snappy(duration: 0.25)) { activeTab = tab }
-                } label: {
-                    HStack(spacing: 7) {
-                        Image(systemName: tab == .chat ? "bubble.left.and.bubble.right.fill" : "sparkles")
-                        Text(tab.rawValue)
-                    }
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(activeTab == tab ? .white : .secondary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background {
-                        if activeTab == tab {
-                            Capsule().fill(LinearGradient(colors: [.purple, .blue, .pink], startPoint: .leading, endPoint: .trailing))
-                        } else {
-                            Capsule().fill(.ultraThinMaterial)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-            }
-            Spacer(minLength: 0)
+    private var workspaceHeader: some View {
+        HStack {
+            Text("Чаты")
+                .font(.system(size: 16, weight: .semibold))
+            Spacer()
             Button { showSettings = true } label: {
                 Image(systemName: "gearshape")
                     .font(.system(size: 15, weight: .medium))
@@ -181,77 +148,6 @@ struct ChatHomeView: View {
         }
     }
 
-    private var imageCreationContent: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                Spacer(minLength: 18)
-                ZStack {
-                    RoundedRectangle(cornerRadius: 34, style: .continuous)
-                        .fill(.ultraThinMaterial)
-                        .overlay {
-                            IridescentBackdrop(strength: 0.65)
-                                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-                        }
-                    VStack(spacing: 12) {
-                        Image(systemName: "photo.artframe")
-                            .font(.system(size: 48, weight: .light))
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(.white, .pink)
-                        Text("Создавай что угодно")
-                            .font(.system(size: 23, weight: .bold, design: .rounded))
-                        Text("Опиши идею — SzAI создаст изображение")
-                            .font(.subheadline)
-                            .foregroundStyle(.white.opacity(0.78))
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(28)
-                }
-                .frame(height: 230)
-                .clipShape(RoundedRectangle(cornerRadius: 34, style: .continuous))
-
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("Бесплатные модели для фото").font(.headline)
-                        Spacer()
-                        Text("\(imageModels.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                    }
-                    if imageModels.isEmpty {
-                        Text("Загружаем доступные модели…")
-                            .font(.subheadline).foregroundStyle(.secondary)
-                        Button("Обновить список") { Task { await store.refreshModels() } }
-                            .font(.subheadline.weight(.semibold))
-                    } else {
-                        Button { showModels = true } label: {
-                            HStack(spacing: 10) {
-                                Image(systemName: "sparkles").foregroundStyle(.purple)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(imageModels.first(where: { $0.id == store.selectedModelID })?.name ?? "Выбрать модель")
-                                        .font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                                    Text("Только модели с бесплатной генерацией изображений")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                                Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(.secondary)
-                            }
-                            .padding(14)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(16)
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                Text("Генерация доступна только если выбранная модель поддерживает вывод изображений и имеет нулевую стоимость в каталоге OpenRouter.")
-                    .font(.caption2).foregroundStyle(.tertiary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 8)
-                Spacer(minLength: 20)
-            }
-            .padding(.horizontal, 16)
-        }
-        .scrollDismissesKeyboard(.interactively)
-    }
-
     private var modelChip: some View {
         Button { showModels = true } label: {
             HStack(spacing: 7) {
@@ -268,24 +164,10 @@ struct ChatHomeView: View {
 
     private var composer: some View {
         VStack(spacing: 8) {
-            if activeTab == .images {
-                HStack(spacing: 6) {
-                    Image(systemName: "sparkles").foregroundStyle(.purple)
-                    Text("Режим создания изображений").font(.caption.weight(.medium)).foregroundStyle(.secondary)
-                    Spacer()
-                    Button { showModels = true } label: {
-                        Text(imageModels.first(where: { $0.id == store.selectedModelID })?.name ?? "Модель")
-                            .font(.caption.weight(.semibold)).lineLimit(1)
-                    }
-                }
-                .padding(.horizontal, 4)
-            }
             HStack(alignment: .bottom, spacing: 10) {
                 Menu {
                     Button { showSettings = true } label: { Label("Настройки", systemImage: "gearshape") }
                     Button { showModels = true } label: { Label("Выбрать модель", systemImage: "cpu") }
-                    Button { activeTab = .chat } label: { Label("Обычный чат", systemImage: "bubble.left") }
-                    Button { activeTab = .images } label: { Label("Создать фото", systemImage: "photo") }
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 20, weight: .medium))
@@ -293,7 +175,7 @@ struct ChatHomeView: View {
                         .frame(width: 44, height: 44)
                         .background(.ultraThinMaterial, in: Circle())
                 }
-                TextField(activeTab == .images ? "Опиши изображение…" : "Сообщение SzAI…", text: $draft, axis: .vertical)
+                TextField("Сообщение SzAI…", text: $draft, axis: .vertical)
                     .lineLimit(1...6)
                     .focused($composerFocused)
                     .padding(.horizontal, 15).padding(.vertical, 11)
@@ -308,7 +190,7 @@ struct ChatHomeView: View {
                         .frame(width: 44, height: 44)
                         .background(LinearGradient(colors: [.purple, .blue, .pink], startPoint: .topLeading, endPoint: .bottomTrailing), in: Circle())
                 }
-                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.selectedModelID == nil || store.isLoading || (activeTab == .images && !imageModels.contains(where: { $0.id == store.selectedModelID })))
+                .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || store.selectedModelID == nil || store.isLoading)
                 .opacity(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.45 : 1)
             }
             Text("Бесплатные модели • SzAI может ошибаться")
@@ -362,7 +244,6 @@ struct ChatHomeView: View {
                             ForEach(store.conversations) { chat in
                                 Button {
                                     store.select(chat.id)
-                                    activeTab = .chat
                                     withAnimation { showChatMenu = false }
                                 } label: {
                                     HStack(spacing: 10) {
@@ -412,14 +293,9 @@ struct ChatHomeView: View {
     private func sendDraft() {
         let cleaned = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleaned.isEmpty, !store.isLoading else { return }
-        let generatingImage = activeTab == .images
-        if generatingImage, !imageModels.contains(where: { $0.id == store.selectedModelID }) {
-            showModels = true
-            return
-        }
         draft = ""
         composerFocused = false
-        Task { await store.send(cleaned, imageMode: generatingImage) }
+        Task { await store.send(cleaned) }
     }
 }
 
