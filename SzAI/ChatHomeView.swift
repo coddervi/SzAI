@@ -119,11 +119,11 @@ struct ChatHomeView: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 26) {
-                            ForEach(Array(chat.messages.enumerated()), id: \.element.id) { index, msg in
+                            ForEach(chat.messages) { msg in
                                 MessageBubble(
                                     message: msg,
                                     conversationID: chat.id,
-                                    isLastAssistantMessage: msg.role == "assistant" && index == chat.messages.count - 1
+                                    isLastAssistantMessage: msg.role == "assistant" && msg.id == chat.messages.last?.id
                                 )
                                 .id(msg.id)
                             }
