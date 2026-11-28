@@ -46,9 +46,10 @@ jobs:
           swift make_icon.swift
           cp SzAIIcon.png "$APP_PATH/SzAIIcon.png"
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName SzAI" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string SzAI" "$APP_PATH/Info.plist"
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFiles array" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIconFiles:0 string SzAIIcon.png" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIconFiles:0 SzAIIcon.png" "$APP_PATH/Info.plist"
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string SzAIIcon" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName SzAIIcon" "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP_PATH/Info.plist" || true
+          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string SzAIIcon.png" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 SzAIIcon.png" "$APP_PATH/Info.plist"
           if [ -n "$OPENROUTER_API_KEY" ]; then
             /usr/libexec/PlistBuddy -c "Add :OPENROUTER_API_KEY string $OPENROUTER_API_KEY" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :OPENROUTER_API_KEY $OPENROUTER_API_KEY" "$APP_PATH/Info.plist"
           else
