@@ -24,9 +24,8 @@ final class OpenRouterClient {
             throw OpenRouterError.api("Не удалось загрузить каталог моделей (\(http.statusCode)).")
         }
         let decoded = try JSONDecoder().decode(ModelCatalogResponse.self, from: data)
-        // Keep every model whose published prompt and completion prices are both zero.
-        // Include image-output models even when they are not listed as ordinary chat models.
-        return decoded.data.filter { $0.isFree && ($0.isChat || $0.canGenerateImages) }
+        // Keep only free models that support text chat.
+        return decoded.data.filter { $0.isFree && $0.isChat }
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
