@@ -25,7 +25,6 @@ struct ChatHomeView: View {
                     }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .ignoresSafeArea(.keyboard, edges: [])
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button { showHistory = true } label: {
@@ -176,10 +175,10 @@ struct ChatHomeView: View {
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 12)
-        .padding(.bottom, 8)
-        .background(Color(uiColor: .systemBackground))
+        .padding(.horizontal, 16)
+        .padding(.top, 10)
+        .padding(.bottom, 6)
+        .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
     }
 
     private func sendDraft() {
