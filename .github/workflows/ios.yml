@@ -14,9 +14,9 @@ jobs:
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          xcodebuild -project SzAI.xcodeproj -scheme SzAI -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO OPENROUTER_API_KEY="$OPENROUTER_API_KEY" build
-          APP_PATH="$(find "$PWD" -path '*/Build/Products/Release-iphoneos/SzAI.app' -print -quit)"
-          if [ -z "$APP_PATH" ]; then
+          xcodebuild -project SzAI.xcodeproj -scheme SzAI -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build" CODE_SIGNING_ALLOWED=NO OPENROUTER_API_KEY="$OPENROUTER_API_KEY" build
+          APP_PATH="$PWD/build/Build/Products/Release-iphoneos/SzAI.app"
+          if [ ! -d "$APP_PATH" ]; then
             echo "SzAI.app not found after build"
             exit 1
           fi
