@@ -26,13 +26,13 @@ SzAI **1.0 is now released!** Get the first public version from GitHub Releases.
 ---
 ## 📱 Android Version
 
-**SzAI is now available for Android as a separate port!** The Android project is maintained in its own repository and can be built into an APK with Codemagic.
+**SzAI Android port is now in development!** The Android source is maintained separately; APK builds are planned through Codemagic.
 
 <p align="center">
   <a href="https://github.com/coddervi/SzAI-Android"><img src="https://img.shields.io/badge/Android-Source%20Project-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="SzAI Android source"></a>
 </p>
 
-**Platform:** Android · **Project:** [SzAI-Android](https://github.com/coddervi/SzAI-Android) · **Package:** APK (build from source)
+**Platform:** Android · **Project:** [SzAI-Android](https://github.com/coddervi/SzAI-Android) · **Status:** Development (build not verified)
 
 ---
 ## 💬 About
