@@ -4,12 +4,10 @@ from typing import Any
 import httpx
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import Limiter
+from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from slowapi.middleware import SlowAPIMiddleware
-from slowapi.extension import Limiter as LimiterExtension
-from slowapi import _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
 
 API_KEY = os.getenv("SZAI_API_KEY", "")
 UPSTREAM = os.getenv("VLLM_BASE_URL", "http://vllm:8001").rstrip("/")
@@ -19,7 +17,7 @@ RATE_LIMIT = os.getenv("RATE_LIMIT", "20/minute")
 if not API_KEY or API_KEY == "replace-me-with-a-long-random-secret":
     raise RuntimeError("Set SZAI_API_KEY to a strong secret in .env before starting.")
 
-limiter = Limiter(key_func=get_remote_address, default_limits=[RATE_LIMIT])
+limiter = Limiter(key_func=get_remote_address)
 app = FastAPI(title="SzAI Cloud API", version="0.1.0")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
