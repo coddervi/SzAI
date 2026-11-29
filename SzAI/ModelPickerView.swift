@@ -14,6 +14,42 @@ struct ModelPickerView: View {
     var body: some View {
         NavigationStack {
             List {
+                if search.isEmpty ||
+                    SzAICoreService.displayName.localizedCaseInsensitiveContains(search) ||
+                    SzAICoreService.modelID.localizedCaseInsensitiveContains(search) {
+                    Section("На устройстве") {
+                        Button {
+                            if let id = store.selectedID {
+                                store.setModel(SzAICoreService.modelID, for: id)
+                            } else {
+                                store.selectedModelID = SzAICoreService.modelID
+                            }
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: "cpu").font(.title2).foregroundStyle(.purple)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text(SzAICoreService.displayName).font(.headline)
+                                        Spacer()
+                                        Text("OFFLINE").font(.system(size: 9, weight: .bold))
+                                            .foregroundStyle(.purple)
+                                            .padding(.horizontal, 7).padding(.vertical, 4)
+                                            .background(Color.purple.opacity(0.12), in: Capsule())
+                                        if store.selectedModelID == SzAICoreService.modelID {
+                                            Image(systemName: "checkmark").foregroundStyle(.purple)
+                                        }
+                                    }
+                                    Text(SzAICoreService.modelDescription)
+                                        .font(.caption).foregroundStyle(.secondary)
+                                    Text("Qwen3 0.6B · 4-bit · загрузка при первом запуске")
+                                        .font(.caption2).foregroundStyle(.secondary)
+                                }
+                            }.padding(.vertical, 4)
+                        }.foregroundStyle(.primary)
+                    }
+                }
+                Section("OpenRouter · Бесплатные") {
                 ForEach(filtered) { model in
                     Button {
                         if let id = store.selectedID {
@@ -41,18 +77,19 @@ struct ModelPickerView: View {
                     }
                     .foregroundStyle(.primary)
                 }
+                }
             }
             .overlay {
                 if filtered.isEmpty {
                     ContentUnavailableView(
                         "Модели не найдены",
                         systemImage: "cpu",
-                        description: Text("Обнови каталог OpenRouter и попробуй снова.")
+                        description: Text("Проверь поиск или обнови каталог OpenRouter.")
                     )
                 }
             }
             .searchable(text: $search, prompt: "Поиск моделей")
-            .navigationTitle("Бесплатные модели (\(filtered.count))")
+             .navigationTitle("Выбор модели")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Обновить") { Task { await store.refreshModels() } }
