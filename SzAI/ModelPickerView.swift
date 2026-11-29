@@ -46,7 +46,10 @@ struct ModelPickerView: View {
                                     }
                                     Text(SzAICoreService.modelDescription)
                                         .font(.caption).foregroundStyle(.secondary)
-                                    Text("Qwen3 0.6B · 4-bit · загрузка при первом запуске")
+                                    Text("Создатель Sz · Qwen3 0.6B · 4-bit")
+                                        .font(.caption2).foregroundStyle(.secondary)
+                                    Text("Загрузка при первом запуске")
+                                        .font(.caption2).foregroundStyle(.secondary)
                                         .font(.caption2).foregroundStyle(.secondary)
                                 }
                             }.padding(.vertical, 4)
