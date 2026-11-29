@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-iOS-111111?style=for-the-badge&logo=apple" alt="iOS">
+  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-111111?style=for-the-badge" alt="iOS and Android">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-orange?style=for-the-badge&logo=swift" alt="Swift">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="License">
 </p>
@@ -22,6 +22,17 @@ SzAI **1.0 is now released!** Get the first public version from GitHub Releases.
 </p>
 
 **Release:** [SzAI 1.0](https://github.com/coddervi/SzAI/releases/tag/1.0) · **Platform:** iOS · **Package:** IPA
+
+---
+## 📱 Android Version
+
+**SzAI is now available for Android as a separate port!** The Android project is maintained in its own repository and can be built into an APK with Codemagic.
+
+<p align="center">
+  <a href="https://github.com/coddervi/SzAI-Android"><img src="https://img.shields.io/badge/Android-Source%20Project-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="SzAI Android source"></a>
+</p>
+
+**Platform:** Android · **Project:** [SzAI-Android](https://github.com/coddervi/SzAI-Android) · **Package:** APK (build from source)
 
 ---
 ## 💬 About
