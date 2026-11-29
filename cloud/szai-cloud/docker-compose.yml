@@ -1,0 +1,47 @@
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    command:
+      - --model
+      - ${MODEL_ID:-Qwen/Qwen2.5-1.5B-Instruct}
+      - --served-model-name
+      - ${VLLM_MODEL_NAME:-szai-core}
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+      - --max-model-len
+      - "4096"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    expose:
+      - "8001"
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  gateway:
+    build: .
+    env_file:
+      - .env
+    environment:
+      SZAI_API_KEY: ${SZAI_API_KEY}
+      VLLM_BASE_URL: http://vllm:8001
+      VLLM_MODEL_NAME: ${VLLM_MODEL_NAME:-szai-core}
+      RATE_LIMIT: ${RATE_LIMIT:-20/minute}
+    depends_on:
+      - vllm
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  hf-cache:
