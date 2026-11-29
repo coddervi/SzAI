@@ -5,6 +5,12 @@ struct ModelPickerView: View {
     @Environment(\.dismiss) var dismiss
     @State private var search = ""
 
+    private var coreMatches: Bool {
+        search.isEmpty ||
+        SzAICoreService.displayName.localizedCaseInsensitiveContains(search) ||
+        SzAICoreService.modelID.localizedCaseInsensitiveContains(search)
+    }
+
     private var filtered: [AIModel] {
         store.models.filter { model in
             search.isEmpty || model.name.localizedCaseInsensitiveContains(search) || model.id.localizedCaseInsensitiveContains(search)
@@ -14,9 +20,7 @@ struct ModelPickerView: View {
     var body: some View {
         NavigationStack {
             List {
-                if search.isEmpty ||
-                    SzAICoreService.displayName.localizedCaseInsensitiveContains(search) ||
-                    SzAICoreService.modelID.localizedCaseInsensitiveContains(search) {
+                if coreMatches {
                     Section("На устройстве") {
                         Button {
                             if let id = store.selectedID {
@@ -80,7 +84,7 @@ struct ModelPickerView: View {
                 }
             }
             .overlay {
-                if filtered.isEmpty {
+                if filtered.isEmpty && !coreMatches {
                     ContentUnavailableView(
                         "Модели не найдены",
                         systemImage: "cpu",
