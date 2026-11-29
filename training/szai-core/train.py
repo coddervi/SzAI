@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fine-tune Qwen2.5-1.5B-Instruct for SzAI using LoRA (starter pipeline)."""
+"""Fine-tune Qwen2.5-1.5B-Instruct for SzCore by Sz using LoRA (starter pipeline)."""
 import argparse
 import json
 from pathlib import Path
@@ -36,7 +36,7 @@ def load_jsonl(path: Path, max_samples: int | None = None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=Path("data/train.jsonl"))
-    parser.add_argument("--output", type=Path, default=Path("outputs/szai-core-0.1"))
+    parser.add_argument("--output", type=Path, default=Path("outputs/szcore-0.1"))
     parser.add_argument("--base-model", default=BASE_MODEL)
     parser.add_argument("--max-samples", type=int, default=None, help="Tiny run to test the pipeline")
     parser.add_argument("--epochs", type=float, default=3)
