@@ -70,27 +70,27 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("SzAI Core · Локальная нейросеть") {
+                Section("SzCore · Модель от Sz") {
                     Label(
                         coreReady ? "Модель готова на устройстве" : "Модель ещё не загружена",
                         systemImage: coreReady ? "checkmark.circle.fill" : "cpu"
                     )
                     .foregroundStyle(coreReady ? .green : .secondary)
 
-                    Text("SzAI Core работает на iPhone и не требует OpenRouter API. При первом запуске потребуется скачать веса модели Qwen3 0.6B в 4-bit формате.")
+                    Text("SzCore от Sz работает на iPhone и не требует OpenRouter API. При первом запуске потребуется скачать веса модели Qwen3 0.6B в 4-bit формате.")
                         .font(.footnote).foregroundStyle(.secondary)
 
                     if coreLoading {
                         ProgressView("Подготовка модели…")
                     } else {
-                        Button(coreReady ? "Проверить модель" : "Загрузить SzAI Core") {
+                        Button(coreReady ? "Проверить модель" : "Загрузить SzCore") {
                             coreLoading = true
                             coreStatus = "Подключаем модель и проверяем локальный запуск…"
                             Task {
                                 do {
                                     try await SzAICoreService.shared.loadIfNeeded()
                                     coreReady = true
-                                    coreStatus = "SzAI Core готова к работе офлайн."
+                                    coreStatus = "SzCore готова к работе офлайн."
                                 } catch {
                                     coreStatus = error.localizedDescription
                                 }
