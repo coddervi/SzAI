@@ -10,8 +10,10 @@ import Tokenizers
 final class SzAICoreService {
     static let shared = SzAICoreService()
     static let modelID = "szai-core-local"
-    static let displayName = "SzAI Core"
-    static let modelDescription = "Локальная модель · работает без API"
+    static let displayName = "SzCore"
+    static let creatorName = "Sz"
+    static let modelVersion = "0.1"
+    static let modelDescription = "Создатель: Sz · локальная модель"
     private var container: ModelContainer?
     private(set) var isLoaded = false
     private(set) var downloadProgress: Double = 0
@@ -34,7 +36,7 @@ final class SzAICoreService {
         try await loadIfNeeded()
         guard let container else {
             throw NSError(domain: "SzAICore", code: 1, userInfo: [
-                NSLocalizedDescriptionKey: "Не удалось загрузить SzAI Core."
+                NSLocalizedDescriptionKey: "Не удалось загрузить SzCore."
             ])
         }
 
@@ -67,7 +69,7 @@ final class SzAICoreService {
         }
         guard !answer.isEmpty else {
             throw NSError(domain: "SzAICore", code: 2, userInfo: [
-                NSLocalizedDescriptionKey: "SzAI Core не вернула ответ. Попробуйте ещё раз."
+                NSLocalizedDescriptionKey: "SzCore не вернула ответ. Попробуйте ещё раз."
             ])
         }
         return answer
