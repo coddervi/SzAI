@@ -2,13 +2,12 @@
 
 <p align="center">
   <strong>Your AI. Your chats. Your control.</strong><br>
-  A modern iOS AI chat client powered by <a href="https://openrouter.ai/">OpenRouter</a>.
+  A modern iOS AI chat client with a clean, familiar chat experience.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/platform-iOS-111111?style=for-the-badge&logo=apple" alt="iOS">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-orange?style=for-the-badge&logo=swift" alt="Swift">
-  <img src="https://img.shields.io/badge/AI-OpenRouter-6C5CE7?style=for-the-badge" alt="OpenRouter">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="License">
 </p>
 
@@ -33,7 +32,7 @@ SzAI **1.0 is now released!** Get the first public version from GitHub Releases.
 
 ## ✨ Features
 
-- 🤖 **Model selection** — browse supported models available through OpenRouter.
+- 🤖 **Model selection** — browse and choose from supported AI models.
 - 🆓 **Free model discovery** — filters the catalog to free text-chat models.
 - 🗂️ **Separate chats** — each conversation has its own history and model selection.
 - 🔎 **Search history** — search through chat names and message contents.
@@ -87,7 +86,7 @@ This project is configured for an unsigned iOS build through **Codemagic**.
 - **Swift**
 - **SwiftUI**
 - **iOS 26+**
-- **OpenRouter API**
+- **AI API integration**
 
 ## 🗺️ Roadmap
 
