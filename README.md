@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/platform-iOS%20%7C%20Android-111111?style=for-the-badge" alt="iOS and Android">
+  <img src="https://img.shields.io/badge/platform-iOS-111111?style=for-the-badge" alt="iOS">
   <img src="https://img.shields.io/badge/Swift-SwiftUI-orange?style=for-the-badge&logo=swift" alt="Swift">
   <img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="License">
 </p>
@@ -24,17 +24,7 @@ SzAI **1.0 is now released!** Get the first public version from GitHub Releases.
 **Release:** [SzAI 1.0](https://github.com/coddervi/SzAI/releases/tag/1.0) · **Platform:** iOS · **Package:** IPA
 
 ---
-## 📱 Android Version
 
-**SzAI Android port is now in development!** The Android source is maintained separately; APK builds are planned through Codemagic.
-
-<p align="center">
-  <a href="https://github.com/coddervi/SzAI-Android"><img src="https://img.shields.io/badge/Android-Source%20Project-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="SzAI Android source"></a>
-</p>
-
-**Platform:** Android · **Project:** [SzAI-Android](https://github.com/coddervi/SzAI-Android) · **Status:** Development (build not verified)
-
----
 ## 💬 About
 
 **SzAI** is an iOS chat app designed for a clean, familiar AI-chat experience. Choose from available free models, keep separate conversations, and manage your chat history—all from one interface.
@@ -60,7 +50,6 @@ SzAI **1.0 is now released!** Get the first public version from GitHub Releases.
 ### 1. Get an OpenRouter API key
 
 Create a key in your OpenRouter account:
-
 👉 https://openrouter.ai/settings/keys
 
 ### 2. Install SzAI
