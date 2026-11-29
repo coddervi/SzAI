@@ -14,6 +14,17 @@
 
 ---
 
+## 🎉 First Release — SzAI 1.0
+
+SzAI **1.0 is now released!** Get the first public version from GitHub Releases.
+
+<p align="center">
+  <a href="https://github.com/coddervi/SzAI/releases/tag/1.0"><img src="https://img.shields.io/badge/Download-SzAI%201.0-6C5CE7?style=for-the-badge&logo=apple" alt="Download SzAI 1.0"></a>
+</p>
+
+**Release:** [SzAI 1.0](https://github.com/coddervi/SzAI/releases/tag/1.0) · **Platform:** iOS · **Package:** IPA
+
+---
 ## 💬 About
 
 **SzAI** is an iOS chat app designed for a clean, familiar AI-chat experience. Choose from available free models, keep separate conversations, and manage your chat history—all from one interface.
