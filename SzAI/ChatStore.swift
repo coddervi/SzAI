@@ -92,13 +92,21 @@ final class ChatStore: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let response = try await OpenRouterClient.shared.reply(
-                model: modelID,
-                messages: conversations[index].messages
-            )
+            let response: String
+            let modelName: String
+            if modelID == SzAICoreService.modelID {
+                response = try await SzAICoreService.shared.reply(messages: conversations[index].messages)
+                modelName = SzAICoreService.displayName
+            } else {
+                response = try await OpenRouterClient.shared.reply(
+                    model: modelID,
+                    messages: conversations[index].messages
+                )
+                modelName = models.first(where: { $0.id == modelID })?.name ?? modelID
+            }
             guard let currentIndex = conversations.firstIndex(where: { $0.id == id }) else { return }
             conversations[currentIndex].messages.append(
-                ChatMessage(role: "assistant", content: response, modelName: models.first(where: { $0.id == modelID })?.name)
+                ChatMessage(role: "assistant", content: response, modelName: modelName)
             )
             conversations[currentIndex].updatedAt = Date()
         } catch {
@@ -120,13 +128,21 @@ final class ChatStore: ObservableObject {
         isLoading = true
         defer { isLoading = false }
         do {
-            let response = try await OpenRouterClient.shared.reply(
-                model: modelID,
-                messages: conversations[index].messages
-            )
+            let response: String
+            let modelName: String
+            if modelID == SzAICoreService.modelID {
+                response = try await SzAICoreService.shared.reply(messages: conversations[index].messages)
+                modelName = SzAICoreService.displayName
+            } else {
+                response = try await OpenRouterClient.shared.reply(
+                    model: modelID,
+                    messages: conversations[index].messages
+                )
+                modelName = models.first(where: { $0.id == modelID })?.name ?? modelID
+            }
             guard let currentIndex = conversations.firstIndex(where: { $0.id == chatID }) else { return }
             conversations[currentIndex].messages.append(
-                ChatMessage(role: "assistant", content: response, modelName: models.first(where: { $0.id == modelID })?.name)
+                ChatMessage(role: "assistant", content: response, modelName: modelName)
             )
             conversations[currentIndex].updatedAt = Date()
         } catch {
