@@ -5,6 +5,9 @@ struct SettingsView: View {
     @State private var statusMessage = ""
     @State private var statusIsError = false
     @State private var hasKey = KeyStore.get() != nil
+    @State private var coreLoading = false
+    @State private var coreReady = SzAICoreService.shared.isLoaded
+    @State private var coreStatus = "Модель загрузится при первом запуске."
 
     var body: some View {
         NavigationStack {
@@ -65,6 +68,38 @@ struct SettingsView: View {
                             }
                         }
                     }
+                }
+
+                Section("SzAI Core · Локальная нейросеть") {
+                    Label(
+                        coreReady ? "Модель готова на устройстве" : "Модель ещё не загружена",
+                        systemImage: coreReady ? "checkmark.circle.fill" : "cpu"
+                    )
+                    .foregroundStyle(coreReady ? .green : .secondary)
+
+                    Text("SzAI Core работает на iPhone и не требует OpenRouter API. При первом запуске потребуется скачать веса модели Qwen3 0.6B в 4-bit формате.")
+                        .font(.footnote).foregroundStyle(.secondary)
+
+                    if coreLoading {
+                        ProgressView("Подготовка модели…")
+                    } else {
+                        Button(coreReady ? "Проверить модель" : "Загрузить SzAI Core") {
+                            coreLoading = true
+                            coreStatus = "Подключаем модель и проверяем локальный запуск…"
+                            Task {
+                                do {
+                                    try await SzAICoreService.shared.loadIfNeeded()
+                                    coreReady = true
+                                    coreStatus = "SzAI Core готова к работе офлайн."
+                                } catch {
+                                    coreStatus = error.localizedDescription
+                                }
+                                coreLoading = false
+                            }
+                        }
+                    }
+
+                    Text(coreStatus).font(.footnote).foregroundStyle(.secondary)
                 }
 
                 Section("SzAI") {
