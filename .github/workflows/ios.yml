@@ -5,9 +5,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: szai-ios-build
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -18,43 +22,16 @@ jobs:
           set -euo pipefail
           echo "Runner: $(sw_vers -productVersion)"
           xcodebuild -version
-          echo "Starting unsigned SzAI iOS build"
           xcodebuild -project SzAI.xcodeproj -scheme SzAI -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build" CODE_SIGNING_ALLOWED=NO build
           APP_PATH="$PWD/build/Build/Products/Release-iphoneos/SzAI.app"
-          if [ ! -d "$APP_PATH" ]; then
-            echo "SzAI.app not found after build"
-            exit 1
-          fi
-          cat > make_icon.swift <<'SWIFT'
-          import AppKit
-          import Foundation
-          let source = URL(fileURLWithPath: "SzAI/Resources/SzAILogo.svg")
-          guard let logo = NSImage(contentsOf: source) else { fatalError("SzAI logo SVG could not be loaded") }
-          let canvas = NSImage(size: NSSize(width: 1024, height: 1024))
-          canvas.lockFocus()
-          logo.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024))
-          canvas.unlockFocus()
-          guard let rep = NSBitmapImageRep(data: canvas.tiffRepresentation!), let png = rep.representation(using: .png, properties: [:]) else { fatalError("Could not rasterize SzAI logo") }
-          try png.write(to: URL(fileURLWithPath: "SzAIIcon.png"))
-          SWIFT
-          swift make_icon.swift
-          cp SzAIIcon.png "$APP_PATH/SzAIIcon.png"
+          test -d "$APP_PATH" || { echo "SzAI.app not found after build"; exit 1; }
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName SzAI" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string SzAI" "$APP_PATH/Info.plist"
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons dict" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" "$APP_PATH/Info.plist" || true
-          /usr/libexec/PlistBuddy -c "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string SzAIIcon" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 SzAIIcon" "$APP_PATH/Info.plist"
-          if [ -n "$OPENROUTER_API_KEY" ]; then
-            /usr/libexec/PlistBuddy -c "Add :OPENROUTER_API_KEY string $OPENROUTER_API_KEY" "$APP_PATH/Info.plist" || /usr/libexec/PlistBuddy -c "Set :OPENROUTER_API_KEY $OPENROUTER_API_KEY" "$APP_PATH/Info.plist"
-          else
-            echo "OPENROUTER_API_KEY secret is not set; building without embedded API key."
-          fi
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
           zip -qr SzAI-unsigned.ipa Payload
           echo "IPA package created:"
           ls -lh SzAI-unsigned.ipa
-      - name: Upload IPA
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: SzAI-unsigned-IPA
