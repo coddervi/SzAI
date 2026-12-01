@@ -101,10 +101,7 @@ Ideas for future development:
 
 Issues, ideas, and pull requests are welcome. Keep changes focused and be respectful.
 
-## 📄 License
-
-License status is not yet specified. Add a license file before treating this project as open-source under a particular license.
-
+## SZPROJECT/CODDERVI
 ---
 
 <p align="center">
