@@ -134,6 +134,7 @@ final class XRAYVoiceService: NSObject, ObservableObject, AVSpeechSynthesizerDel
         recognitionRequest?.endAudio()
         recognitionRequest = nil
         isListening = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
     func speak(_ text: String) {
