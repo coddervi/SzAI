@@ -1,6 +1,7 @@
+import Combine
 import Foundation
 
-struct SzAIRelease: Decodable {
+struct SzAIRelease: Codable {
     let tag_name: String
     let html_url: String
     let body: String?
@@ -34,6 +35,10 @@ final class SzAIUpdateService: ObservableObject {
         if !force,
            let lastCheck = defaults.object(forKey: "SzAI.lastReleaseCheck") as? Date,
            Date().timeIntervalSince(lastCheck) < 24 * 60 * 60 {
+            if let cachedData = defaults.data(forKey: "SzAI.cachedRelease"),
+               let cached = try? JSONDecoder().decode(SzAIRelease.self, from: cachedData) {
+                release = cached
+            }
             status = hasUpdate ? "Доступно обновление \(release?.tag_name ?? "")." : "SzAI установлена в актуальной версии."
             return
         }
@@ -56,6 +61,9 @@ final class SzAIUpdateService: ObservableObject {
                 return
             }
             release = found
+            if let cachedData = try? JSONEncoder().encode(found) {
+                defaults.set(cachedData, forKey: "SzAI.cachedRelease")
+            }
             defaults.set(Date(), forKey: "SzAI.lastReleaseCheck")
             status = hasUpdate ? "Доступно обновление \(found.tag_name)." : "SzAI установлена в актуальной версии."
         } catch {
