@@ -1,0 +1,71 @@
+version: 2.1
+
+jobs:
+  build-ios:
+    macos:
+      xcode: 27.3.0
+    resource_class: m4pro.medium
+    environment:
+      PROJECT: SzAI.xcodeproj
+      SCHEME: SzAI
+      CONFIGURATION: Release
+    steps:
+      - checkout
+
+      - run:
+          name: Show build environment
+          command: |
+            sw_vers
+            xcodebuild -version
+            xcodebuild -list -project "$PROJECT"
+
+      - run:
+          name: Resolve Swift packages
+          command: |
+            xcodebuild -resolvePackageDependencies \
+              -project "$PROJECT" \
+              -scheme "$SCHEME"
+
+      - run:
+          name: Build unsigned iOS app
+          command: |
+            set -euo pipefail
+            xcodebuild \
+              -project "$PROJECT" \
+              -scheme "$SCHEME" \
+              -configuration "$CONFIGURATION" \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              -derivedDataPath "$PWD/build" \
+              CODE_SIGNING_ALLOWED=NO \
+              build
+
+      - run:
+          name: Package IPA
+          command: |
+            set -euo pipefail
+            APP_PATH="$PWD/build/Build/Products/${CONFIGURATION}-iphoneos/SzAI.app"
+            test -d "$APP_PATH" || {
+              echo "ERROR: SzAI.app was not produced"
+              exit 1
+            }
+
+            /usr/libexec/PlistBuddy \
+              -c "Set :CFBundleDisplayName SzAI" \
+              "$APP_PATH/Info.plist" || true
+
+            mkdir -p "$PWD/ipa/Payload"
+            cp -R "$APP_PATH" "$PWD/ipa/Payload/"
+            cd "$PWD/ipa"
+            /usr/bin/zip -qry "$PWD/../SzAI-unsigned.ipa" Payload
+            test -s "$PWD/../SzAI-unsigned.ipa"
+            ls -lh "$PWD/../SzAI-unsigned.ipa"
+
+      - store_artifacts:
+          path: SzAI-unsigned.ipa
+          destination: SzAI-unsigned.ipa
+
+workflows:
+  build-on-push:
+    jobs:
+      - build-ios
