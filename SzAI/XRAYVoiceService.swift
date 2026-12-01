@@ -158,18 +158,20 @@ final class XRAYVoiceService: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         if let preferred = russianVoices.first(where: { $0.gender == gender.speechGender }) {
             utterance.voice = preferred
+            status = "XRAY отвечает голосом: \(gender.title.lowercased())"
         } else {
             utterance.voice = AVSpeechSynthesisVoice(language: "ru-RU")
+            status = "Голос «\(gender.title.lowercased())» не найден в голосах iOS — используется системный русский голос"
         }
 
         isSpeaking = true
-        status = "XRAY отвечает голосом: \(gender.title.lowercased())"
         synthesizer.speak(utterance)
     }
 
     func stopSpeaking() {
         synthesizer.stopSpeaking(at: .immediate)
         isSpeaking = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         status = "Озвучивание остановлено"
     }
 
@@ -180,6 +182,7 @@ final class XRAYVoiceService: NSObject, ObservableObject, AVSpeechSynthesizerDel
 
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         isSpeaking = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         status = "Готов к разговору"
     }
 
