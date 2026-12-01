@@ -72,7 +72,6 @@ workflows:
             cd "$BITRISE_SOURCE_DIR"
             zip -qr SzAI-unsigned.ipa Payload
             ls -lh SzAI-unsigned.ipa
-            SWIFT
     - deploy-to-bitrise-io@2:
         inputs:
         - deploy_path: "$BITRISE_SOURCE_DIR/SzAI-unsigned.ipa"
