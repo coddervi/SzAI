@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var coreLoading = false
     @State private var coreReady = SzAICoreService.shared.isLoaded
     @State private var coreStatus = "Модель загрузится при первом запуске."
+    @AppStorage(XRAYVoiceGender.storageKey) private var xrayVoiceGender = XRAYVoiceGender.female.rawValue
 
     var body: some View {
         NavigationStack {
@@ -100,6 +101,17 @@ struct SettingsView: View {
                     }
 
                     Text(coreStatus).font(.footnote).foregroundStyle(.secondary)
+                }
+
+                Section("XRAY · Голосовой ассистент") {
+                    Picker("Голос XRAY", selection: $xrayVoiceGender) {
+                        Text("Мужской").tag(XRAYVoiceGender.male.rawValue)
+                        Text("Женский").tag(XRAYVoiceGender.female.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+
+                    Text("Голос используется для озвучивания ответов XRAY. Его можно изменить здесь или прямо на экране XRAY.")
+                        .font(.footnote).foregroundStyle(.secondary)
                 }
 
                 Section("SzAI") {
