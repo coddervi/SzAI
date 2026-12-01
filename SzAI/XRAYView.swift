@@ -3,6 +3,7 @@ import SwiftUI
 struct XRAYView: View {
     @EnvironmentObject private var store: ChatStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var voice = XRAYVoiceService()
     @State private var showModels = false
     @State private var isSending = false
@@ -124,6 +125,12 @@ struct XRAYView: View {
                 voice.stopListening()
                 voice.stopSpeaking()
             }
+            .onChange(of: scenePhase) { _, phase in
+                if phase != .active {
+                    voice.stopListening()
+                    voice.stopSpeaking()
+                }
+            }
         }
         .preferredColorScheme(.dark)
     }
@@ -165,7 +172,7 @@ struct XRAYView: View {
             .pickerStyle(.segmented)
             .tint(.blue)
 
-            Text("Выбранный голос сохраняется и применяется при следующих запусках.")
+            Text("Выбор сохраняется. Наличие нужного русского тембра зависит от голосов, установленных в iOS.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
