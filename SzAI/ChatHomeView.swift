@@ -8,6 +8,8 @@ struct ChatHomeView: View {
     @State private var showModels = false
     @State private var showSettings = false
     @State private var showXRAY = false
+    @State private var showUpdateNotice = false
+    @StateObject private var updater = SzAIUpdateService.shared
     @State private var chatSearch = ""
     @State private var renameChatID: UUID?
     @State private var renameDraft = ""
@@ -75,7 +77,7 @@ struct ChatHomeView: View {
                     .presentationDetents([.medium, .large])
                     .presentationDragIndicator(.visible)
             }
-            .sheet(isPresented: $showSettings) { SettingsView() }
+            .sheet(isPresented: $showSettings) { SettingsView().environmentObject(updater) }
             .fullScreenCover(isPresented: $showXRAY) {
                 XRAYView().environmentObject(store)
             }
@@ -87,6 +89,17 @@ struct ChatHomeView: View {
             .task {
                 if store.selectedID == nil { store.newChat() }
                 if store.models.isEmpty { await store.refreshModels() }
+                await updater.check()
+                if updater.shouldShowUpdateNotice { showUpdateNotice = true }
+            }
+            .alert("Доступна новая версия SzAI \(updater.release?.tag_name ?? "")", isPresented: $showUpdateNotice) {
+                Button("Обновиться") {
+                    if let url = updater.releaseURL() { UIApplication.shared.open(url) }
+                }
+                Button("Пропустить эту версию", role: .destructive) { updater.skipCurrentRelease() }
+                Button("Позже", role: .cancel) {}
+            } message: {
+                Text(updater.releaseNotes())
             }
             .alert("SzAI", isPresented: Binding(
                 get: { store.errorMessage != nil },
