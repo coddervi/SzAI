@@ -320,7 +320,6 @@ struct XRAYView: View {
 
             answer = lastMessage.content
             voice.speak(lastMessage.content)
-            voice.clearTranscript()
         }
     }
 }
