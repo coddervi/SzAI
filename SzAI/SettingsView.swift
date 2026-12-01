@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @EnvironmentObject private var updater: SzAIUpdateService
     @State private var apiKeyInput = ""
     @State private var statusMessage = ""
     @State private var statusIsError = false
@@ -112,6 +113,34 @@ struct SettingsView: View {
 
                     Text("Голос используется для озвучивания ответов XRAY. Его можно изменить здесь или прямо на экране XRAY.")
                         .font(.footnote).foregroundStyle(.secondary)
+                }
+
+
+                Section("Обновления SzAI") {
+                    HStack {
+                        Text("Установленная версия")
+                        Spacer()
+                        Text(updater.currentVersion).foregroundStyle(.secondary)
+                    }
+                    Text(updater.status).font(.footnote).foregroundStyle(.secondary)
+                    Button {
+                        Task { await updater.check(force: true) }
+                    } label: {
+                        if updater.isChecking {
+                            ProgressView("Проверяем GitHub Releases…")
+                        } else {
+                            Label("Проверить обновления", systemImage: "arrow.clockwise")
+                        }
+                    }
+                    .disabled(updater.isChecking)
+                    if updater.hasUpdate, let url = updater.releaseURL() {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Новая версия: \(updater.release?.tag_name ?? "")")
+                                .font(.subheadline.weight(.semibold))
+                            Text(updater.releaseNotes()).font(.footnote).foregroundStyle(.secondary)
+                            Link("Открыть релиз и скачать", destination: url)
+                        }
+                    }
                 }
 
                 Section("SzAI") {
