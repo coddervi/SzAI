@@ -1,592 +1,101 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08090d">
-  <meta name="description" content="SzAI — современный AI-клиент. Открытый исходный код, MIT License.">
-  <title>SzAI — Think beyond</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg: #08090d;
-      --panel: #11131b;
-      --text: #f7f7fb;
-      --muted: #9295a5;
-      --purple: #9474ff;
-      --blue: #5b8cff;
-      --line: rgba(255,255,255,.1);
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; background: var(--bg); }
-    body {
-      margin: 0;
-      color: var(--text);
-      background: var(--bg);
-      font-family: Inter, sans-serif;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; }
-
-    .nav {
-      height: 76px;
-      padding: 0 7%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      position: absolute;
-      z-index: 20;
-      top: 0;
-      width: 100%;
-      border-bottom: 1px solid rgba(255,255,255,.07);
-      background: rgba(8,9,13,.48);
-      backdrop-filter: blur(24px);
-    }
-
-    .brand {
-      display: flex;
-      gap: 11px;
-      align-items: center;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -1px;
-    }
-
-    .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(135deg,#a18aff,#5d65ff);
-      box-shadow: 0 5px 25px #8065ff55;
-      font-size: 18px;
-    }
-
-    .nav-right { display:flex; align-items:center; gap:26px; }
-    .nav-link { color:#c6c7d0; font-size:13px; transition:.2s; }
-    .nav-link:hover { color:white; }
-
-    .language {
-      background: #171923;
-      color: white;
-      border: 1px solid var(--line);
-      padding: 10px 13px;
-      border-radius: 12px;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .hero {
-      min-height: 850px;
-      padding: 190px 24px 100px;
-      display: flex;
-      align-items: center;
-      flex-direction: column;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 20%,rgba(112,82,255,.19),transparent 48%),
-        radial-gradient(ellipse at 80% 75%,rgba(45,99,255,.10),transparent 40%);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      border: 1px solid rgba(164,143,255,.28);
-      background: rgba(130,105,255,.09);
-      color: #c4b8ff;
-      border-radius: 100px;
-      padding: 9px 15px;
-      font-size: 12px;
-      letter-spacing: .4px;
-    }
-
-    .eyebrow-dot {
-      width: 7px;
-      height: 7px;
-      background: #9c83ff;
-      border-radius: 50%;
-      box-shadow: 0 0 12px #9c83ff;
-    }
-
-    h1 {
-      font-size: clamp(62px,11vw,132px);
-      letter-spacing: -.095em;
-      line-height: .95;
-      margin: 34px 0 24px;
-      font-weight: 800;
-      background: linear-gradient(180deg,#fff 25%,#aaa8c2 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .hero p {
-      max-width: 620px;
-      color: var(--muted);
-      font-size: clamp(16px,2vw,20px);
-      line-height: 1.7;
-      margin: 0 auto 34px;
-    }
-
-    .actions { display:flex; gap:13px; flex-wrap:wrap; justify-content:center; }
-    .btn {
-      display: inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:9px;
-      padding: 15px 23px;
-      border-radius: 14px;
-      font-size: 14px;
-      font-weight: 650;
-      transition: transform .2s, box-shadow .2s, background .2s;
-    }
-    .btn:hover { transform: translateY(-3px); }
-    .btn-primary {
-      background: #f4f2ff;
-      color: #171321;
-      box-shadow: 0 8px 35px #9a7cff35;
-    }
-    .btn-secondary {
-      background: rgba(255,255,255,.055);
-      border: 1px solid var(--line);
-      color: white;
-    }
-
-    .hero-glow {
-      position:absolute;
-      width:600px;
-      height:300px;
-      border-radius:50%;
-      background:#775aff;
-      filter:blur(150px);
-      opacity:.12;
-      bottom:-190px;
-      pointer-events:none;
-    }
-
-    .section {
-      max-width: 1180px;
-      padding: 125px 28px;
-      margin: auto;
-    }
-
-    .section-heading { text-align:center; margin-bottom:55px; }
-    .section-heading h2 {
-      font-size:clamp(35px,5vw,62px);
-      letter-spacing:-.065em;
-      margin:0 0 16px;
-    }
-    .section-heading p {
-      color:var(--muted);
-      font-size:16px;
-      line-height:1.7;
-      max-width:620px;
-      margin:auto;
-    }
-
-    .features {
-      display:grid;
-      grid-template-columns:repeat(3,1fr);
-      gap:17px;
-    }
-
-    .feature {
-      min-height:230px;
-      padding:29px;
-      border-radius:23px;
-      border:1px solid var(--line);
-      background:linear-gradient(145deg,#151722,#0e1017);
-      transition:.25s;
-    }
-    .feature:hover {
-      transform:translateY(-5px);
-      border-color:rgba(157,133,255,.4);
-    }
-    .feature-icon {
-      width:46px;
-      height:46px;
-      display:grid;
-      place-items:center;
-      border-radius:15px;
-      background:linear-gradient(135deg,#8e72ff33,#4f8dff22);
-      font-size:22px;
-      margin-bottom:26px;
-    }
-    .feature h3 { font-size:18px; margin:0 0 12px; }
-    .feature p { color:var(--muted); line-height:1.7; font-size:14px; margin:0; }
-
-    /* RED BULL SCROLL EXPERIENCE */
-
-    .energy-section {
-      position:relative;
-      height:320vh;
-      background:
-        radial-gradient(ellipse at 50% 35%,rgba(40,70,145,.23),transparent 55%),
-        #07090e;
-      border-top:1px solid rgba(255,255,255,.06);
-      border-bottom:1px solid rgba(255,255,255,.06);
-    }
-
-    .energy-sticky {
-      position:sticky;
-      top:0;
-      height:100vh;
-      min-height:620px;
-      overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      isolation:isolate;
-    }
-
-    .energy-copy {
-      position:absolute;
-      z-index:4;
-      top:12%;
-      left:0;
-      width:100%;
-      text-align:center;
-      padding:0 20px;
-      pointer-events:none;
-    }
-
-    .energy-copy .mini {
-      color:#9bbaff;
-      text-transform:uppercase;
-      letter-spacing:4px;
-      font-size:10px;
-      font-weight:700;
-    }
-
-    .energy-copy h2 {
-      font-size:clamp(38px,7vw,82px);
-      letter-spacing:-.075em;
-      margin:17px 0 12px;
-      line-height:1;
-    }
-
-    .energy-copy p {
-      color:#a5a9b9;
-      font-size:14px;
-      line-height:1.6;
-    }
-
-    #can-canvas {
-      position:absolute;
-      inset:0;
-      width:100%;
-      height:100%;
-      z-index:2;
-      display:block;
-      outline:none;
-    }
-
-    .energy-vignette {
-      position:absolute;
-      inset:0;
-      z-index:3;
-      pointer-events:none;
-      background:
-        linear-gradient(90deg,rgba(5,7,12,.42),transparent 25%,transparent 75%,rgba(5,7,12,.42)),
-        linear-gradient(0deg,rgba(5,7,12,.65),transparent 30%,transparent 75%,rgba(5,7,12,.3));
-    }
-
-    .energy-bottom {
-      position:absolute;
-      bottom:7%;
-      z-index:5;
-      text-align:center;
-      width:100%;
-      padding:0 20px;
-      pointer-events:none;
-    }
-
-    .energy-bottom h3 {
-      font-size:clamp(25px,4vw,48px);
-      letter-spacing:-.055em;
-      margin:0 0 10px;
-    }
-    .energy-bottom p { color:#9ba0b2; font-size:13px; }
-
-    .scroll-hint {
-      display:inline-flex;
-      gap:9px;
-      align-items:center;
-      color:#aeb3c5;
-      font-size:11px;
-      letter-spacing:2px;
-      text-transform:uppercase;
-      margin-top:23px;
-      opacity:.8;
-    }
-
-    .scroll-line {
-      width:38px;
-      height:1px;
-      background:#aeb3c5;
-    }
-
-    .loading {
-      position:absolute;
-      z-index:8;
-      inset:0;
-      display:flex;
-      flex-direction:column;
-      justify-content:center;
-      align-items:center;
-      gap:14px;
-      background:#080a10;
-      transition:opacity .6s;
-      pointer-events:none;
-    }
-    .loading.hidden { opacity:0; }
-    .loader {
-      width:35px;height:35px;
-      border:2px solid #ffffff20;
-      border-top-color:#a28bff;
-      border-radius:50%;
-      animation:spin .8s linear infinite;
-    }
-    @keyframes spin { to { transform:rotate(360deg); } }
-    .loading span { color:#a6a9b8;font-size:12px; }
-
-    .open-label {
-      position:absolute;
-      bottom:19%;
-      z-index:6;
-      left:0;
-      width:100%;
-      text-align:center;
-      color:#b5c8ff;
-      font-size:12px;
-      letter-spacing:2px;
-      text-transform:uppercase;
-      opacity:0;
-      transition:opacity .3s;
-      pointer-events:none;
-    }
-    .open-label.visible { opacity:1; }
-
-    .about-card {
-      padding:55px;
-      border:1px solid var(--line);
-      border-radius:28px;
-      background:
-        radial-gradient(ellipse at 90% 10%,#765bff20,transparent 45%),
-        #11131b;
-      text-align:center;
-    }
-    .about-card h2 {
-      font-size:clamp(35px,5vw,58px);
-      letter-spacing:-.06em;
-      margin:0 0 16px;
-    }
-    .about-card p {
-      color:var(--muted);
-      line-height:1.8;
-      max-width:650px;
-      margin:0 auto 28px;
-    }
-
-    .license {
-      max-width:900px;
-      margin:0 auto;
-      padding:30px;
-      background:#0e1017;
-      border:1px solid var(--line);
-      border-radius:20px;
-    }
-    .license h3 { margin-top:0; }
-    .license pre {
-      white-space:pre-wrap;
-      overflow-wrap:anywhere;
-      color:#aeb1c0;
-      font:12px/1.8 Inter,sans-serif;
-    }
-
-    footer {
-      border-top:1px solid var(--line);
-      padding:35px 7%;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:20px;
-      flex-wrap:wrap;
-      color:#888c9c;
-      font-size:12px;
-    }
-
-    .footer-links { display:flex; gap:20px; flex-wrap:wrap; }
-    .footer-links a:hover { color:white; }
-
-    .made {
-      text-align:center;
-      padding:28px 15px 45px;
-      font-weight:900;
-      font-size:clamp(17px,3vw,27px);
-      letter-spacing:1px;
-      background:linear-gradient(90deg,#9b83ff,#6fa9ff,#e6a8ff);
-      -webkit-background-clip:text;
-      background-clip:text;
-      color:transparent;
-    }
-
-    @media(max-width:800px) {
-      .nav { padding:0 20px; }
-      .nav-link { display:none; }
-      .hero { min-height:760px; padding-top:170px; }
-      .features { grid-template-columns:1fr; }
-      .feature { min-height:190px; }
-      .section { padding:90px 20px; }
-      .energy-section { height:260vh; }
-      .energy-copy { top:12%; }
-      .energy-copy p { max-width:310px; margin:auto; }
-      .about-card { padding:35px 22px; }
-      .energy-bottom { bottom:7%; }
-    }
-
-    @media(prefers-reduced-motion:reduce) {
-      html { scroll-behavior:auto; }
-      *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090d">
+<meta name="description" content="SzAI — современный AI-клиент с открытым исходным кодом.">
+<title>SzAI — Think beyond</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090d;--text:#f7f7fb;--muted:#9295a5;--line:rgba(255,255,255,.1);--purple:#9474ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;color:var(--text);background:var(--bg);font-family:Inter,Arial,sans-serif;overflow-x:hidden}a{color:inherit;text-decoration:none}
+.nav{height:76px;padding:0 7%;display:flex;align-items:center;justify-content:space-between;position:absolute;z-index:20;top:0;width:100%;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(8,9,13,.48);backdrop-filter:blur(24px)}
+.brand{display:flex;gap:11px;align-items:center;font-size:21px;font-weight:800;letter-spacing:-1px}.brand-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#a18aff,#5d65ff);box-shadow:0 5px 25px #8065ff55}
+.nav-right{display:flex;align-items:center;gap:26px}.nav-link{color:#c6c7d0;font-size:13px}.nav-link:hover{color:white}.language{background:#171923;color:white;border:1px solid var(--line);padding:10px 13px;border-radius:12px;outline:none;cursor:pointer}
+.hero{min-height:850px;padding:190px 24px 100px;display:flex;align-items:center;flex-direction:column;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,rgba(112,82,255,.19),transparent 48%),radial-gradient(ellipse at 80% 75%,rgba(45,99,255,.10),transparent 40%)}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(164,143,255,.28);background:rgba(130,105,255,.09);color:#c4b8ff;border-radius:100px;padding:9px 15px;font-size:12px;letter-spacing:.4px}.eyebrow-dot{width:7px;height:7px;background:#9c83ff;border-radius:50%;box-shadow:0 0 12px #9c83ff}
+h1{font-size:clamp(62px,11vw,132px);letter-spacing:-.095em;line-height:.95;margin:34px 0 24px;font-weight:800;background:linear-gradient(180deg,#fff 25%,#aaa8c2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:620px;color:var(--muted);font-size:clamp(16px,2vw,20px);line-height:1.7;margin:0 auto 34px}.actions{display:flex;gap:13px;flex-wrap:wrap;justify-content:center}.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:15px 23px;border-radius:14px;font-size:14px;font-weight:650;transition:transform .2s,box-shadow .2s}.btn:hover{transform:translateY(-3px)}.btn-primary{background:#f4f2ff;color:#171321;box-shadow:0 8px 35px #9a7cff35}.btn-secondary{background:rgba(255,255,255,.055);border:1px solid var(--line);color:white}.hero-glow{position:absolute;width:600px;height:300px;border-radius:50%;background:#775aff;filter:blur(150px);opacity:.12;bottom:-190px;pointer-events:none}
+.section{max-width:1180px;padding:125px 28px;margin:auto}.section-heading{text-align:center;margin-bottom:55px}.section-heading h2{font-size:clamp(35px,5vw,62px);letter-spacing:-.065em;margin:0 0 16px}.section-heading p{color:var(--muted);font-size:16px;line-height:1.7;max-width:620px;margin:auto}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.feature{min-height:230px;padding:29px;border-radius:23px;border:1px solid var(--line);background:linear-gradient(145deg,#151722,#0e1017);transition:.25s}.feature:hover{transform:translateY(-5px);border-color:rgba(157,133,255,.4)}.feature-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(135deg,#8e72ff33,#4f8dff22);font-size:22px;margin-bottom:26px}.feature h3{font-size:18px;margin:0 0 12px}.feature p{color:var(--muted);line-height:1.7;font-size:14px;margin:0}
+.energy-section{position:relative;height:300vh;background:radial-gradient(ellipse at 50% 35%,rgba(40,70,145,.23),transparent 55%),#07090e;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
+.energy-sticky{position:sticky;top:0;height:100vh;min-height:580px;overflow:hidden;display:flex;align-items:center;justify-content:center;isolation:isolate}
+#can-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block}
+.energy-copy{position:absolute;z-index:4;top:11%;left:0;width:100%;text-align:center;padding:0 20px;pointer-events:none}.energy-copy .mini{color:#9bbaff;text-transform:uppercase;letter-spacing:4px;font-size:10px;font-weight:700}.energy-copy h2{font-size:clamp(38px,7vw,82px);letter-spacing:-.075em;margin:17px 0 12px;line-height:1}.energy-copy p{color:#a5a9b9;font-size:14px;line-height:1.6}
+.energy-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(5,7,12,.36),transparent 25%,transparent 75%,rgba(5,7,12,.36)),linear-gradient(0deg,rgba(5,7,12,.65),transparent 30%,transparent 75%,rgba(5,7,12,.3))}
+.energy-bottom{position:absolute;bottom:7%;z-index:5;text-align:center;width:100%;padding:0 20px;pointer-events:none}.energy-bottom h3{font-size:clamp(25px,4vw,48px);letter-spacing:-.055em;margin:0 0 10px}.energy-bottom p{color:#9ba0b2;font-size:13px}.scroll-hint{display:inline-flex;gap:9px;align-items:center;color:#aeb3c5;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:23px;opacity:.8}.scroll-line{width:38px;height:1px;background:#aeb3c5}
+.loading{position:absolute;z-index:8;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:#080a10;transition:opacity .6s;pointer-events:none}.loading.hidden{opacity:0}.loader{width:35px;height:35px;border:2px solid #ffffff20;border-top-color:#a28bff;border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loading span{color:#a6a9b8;font-size:12px}
+.model-error{display:none;position:absolute;z-index:9;left:20px;right:20px;top:50%;transform:translateY(-50%);text-align:center;color:#ffb5b5;font-size:13px;line-height:1.6}.about-card{padding:55px;border:1px solid var(--line);border-radius:28px;background:radial-gradient(ellipse at 90% 10%,#765bff20,transparent 45%),#11131b;text-align:center}.about-card h2{font-size:clamp(35px,5vw,58px);letter-spacing:-.06em;margin:0 0 16px}.about-card p{color:var(--muted);line-height:1.8;max-width:650px;margin:0 auto 28px}
+.license{max-width:900px;margin:0 auto;padding:30px;background:#0e1017;border:1px solid var(--line);border-radius:20px}.license h3{margin-top:0}.license pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#aeb1c0;font:12px/1.8 Inter,sans-serif}
+.credit{max-width:900px;margin:18px auto 0;color:#7f8495;text-align:center;font-size:11px;line-height:1.6}
+.model-credit-trigger{display:block;width:max-content;margin:10px auto 0;padding:2px 5px;border:0;background:transparent;color:#555968;font:400 8px/1.4 Inter,Arial,sans-serif;cursor:pointer;opacity:.65;transition:opacity .2s,color .2s}
+.model-credit-trigger:hover,.model-credit-trigger:focus-visible{color:#a7a0c9;opacity:1;outline:none;text-decoration:underline}
+.modal-backdrop{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(3,4,9,.72);backdrop-filter:blur(14px)}
+.modal-backdrop.open{display:flex;animation:modalFade .2s ease-out}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+.credit-modal{position:relative;width:min(100%,390px);padding:30px 28px 26px;border:1px solid rgba(255,255,255,.13);border-radius:22px;background:linear-gradient(145deg,#191b29,#0d0f17);box-shadow:0 24px 90px #0009;text-align:center;animation:modalPop .22s ease-out}
+@keyframes modalPop{from{transform:translateY(9px) scale(.98)}to{transform:translateY(0) scale(1)}}
+.credit-modal h2{margin:0 0 12px;font-size:20px;letter-spacing:-.04em}.credit-modal p{margin:0;color:#a6a9b8;font-size:13px;line-height:1.7}.credit-modal a{color:#c3b6ff;text-decoration:underline;text-underline-offset:3px}.modal-close{position:absolute;top:11px;right:13px;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff0d;color:#c7c8d2;font-size:20px;cursor:pointer}.modal-close:hover{background:#ffffff19;color:#fff}
+footer{border-top:1px solid var(--line);padding:35px 7%;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:#888c9c;font-size:12px}.footer-links{display:flex;gap:20px;flex-wrap:wrap}.footer-links a:hover{color:white}.made{text-align:center;padding:28px 15px 45px;font-weight:900;font-size:clamp(17px,3vw,27px);letter-spacing:1px;background:linear-gradient(90deg,#9b83ff,#6fa9ff,#e6a8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:800px){.nav{padding:0 20px}.nav-link{display:none}.hero{min-height:760px;padding-top:170px}.features{grid-template-columns:1fr}.feature{min-height:190px}.section{padding:90px 20px}.energy-section{height:250vh}.energy-copy{top:12%}.energy-copy p{max-width:310px;margin:auto}.about-card{padding:35px 22px}.energy-bottom{bottom:7%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
 </head>
-
 <body>
-  <nav class="nav">
-    <a class="brand" href="#">
-      <span class="brand-icon">S</span>
-      <span>SzAI</span>
-    </a>
+<nav class="nav">
+  <a class="brand" href="#"><span class="brand-icon">S</span><span>SzAI</span></a>
+  <div class="nav-right">
+    <a class="nav-link" href="#features" data-i18n="navFeatures">Возможности</a>
+    <a class="nav-link" href="#energy" data-i18n="navExperience">3D Experience</a>
+    <a class="nav-link" href="#about" data-i18n="navAbout">О проекте</a>
+    <select class="language" id="language" aria-label="Language"><option value="ru">RU</option><option value="en">EN</option><option value="zh">中文</option></select>
+  </div>
+</nav>
 
-    <div class="nav-right">
-      <a class="nav-link" href="#features" data-i18n="navFeatures">Возможности</a>
-      <a class="nav-link" href="#energy" data-i18n="navExperience">3D Experience</a>
-      <a class="nav-link" href="#about" data-i18n="navAbout">О проекте</a>
-      <select class="language" id="language" aria-label="Language">
-        <option value="ru">RU</option>
-        <option value="en">EN</option>
-        <option value="zh">中文</option>
-      </select>
-    </div>
-  </nav>
+<header class="hero">
+  <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="heroTag">OPEN SOURCE AI PROJECT</span></div>
+  <h1>SzAI<span style="color:#9a82ff">.</span></h1>
+  <p data-i18n="heroDescription">Новый взгляд на взаимодействие с искусственным интеллектом. Минималистичный интерфейс, удобный опыт и открытый исходный код.</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener"><span data-i18n="githubButton">Открыть GitHub</span> ↗</a>
+    <a class="btn btn-secondary" href="#features" data-i18n="learnButton">Узнать больше ↓</a>
+  </div>
+  <div class="hero-glow"></div>
+</header>
 
-  <header class="hero">
-    <div class="eyebrow">
-      <span class="eyebrow-dot"></span>
-      <span data-i18n="heroTag">OPEN SOURCE AI PROJECT</span>
-    </div>
+<main>
+<section class="section" id="features">
+  <div class="section-heading"><h2 data-i18n="featuresTitle">Всё важное. Ничего лишнего.</h2><p data-i18n="featuresDescription">SzAI создан для комфортного общения с AI-моделями и простого управления диалогами.</p></div>
+  <div class="features">
+    <article class="feature"><div class="feature-icon">✦</div><h3 data-i18n="feature1Title">AI-модели</h3><p data-i18n="feature1Text">Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.</p></article>
+    <article class="feature"><div class="feature-icon">◈</div><h3 data-i18n="feature2Title">Свои диалоги</h3><p data-i18n="feature2Text">Удобная организация общения и управление историей чатов.</p></article>
+    <article class="feature"><div class="feature-icon">⌘</div><h3 data-i18n="feature3Title">Приватность</h3><p data-i18n="feature3Text">Ключ API хранится локально на устройстве в защищённом хранилище Keychain.</p></article>
+  </div>
+</section>
 
-    <h1>SzAI<span style="color:#9a82ff">.</span></h1>
+<section class="energy-section" id="energy">
+  <div class="energy-sticky">
+    <div class="energy-copy"><div class="mini" data-i18n="energyEyebrow">A LITTLE EXTRA ENERGY</div><h2 data-i18n="energyTitle">Feel the energy.</h2><p data-i18n="energyDescription">Прокрути страницу. Посмотри на детали.</p></div>
+    <canvas id="can-canvas"></canvas>
+    <div class="energy-vignette"></div>
+    <div class="loading" id="loading"><div class="loader"></div><span data-i18n="loadingText">Загружаем 3D-модель...</span></div>
+    <div class="model-error" id="model-error"></div>
+    <div class="energy-bottom"><h3 data-i18n="energyBottomTitle">Unleash the moment.</h3><p data-i18n="energyBottomText">Детали. Свет. Движение. Энергия.</p><div class="scroll-hint"><span class="scroll-line"></span><span data-i18n="scrollHint">ПРОКРУТИ ВНИЗ</span><span class="scroll-line"></span></div></div>
+  </div>
+</section>
 
-    <p data-i18n="heroDescription">
-      Новый взгляд на взаимодействие с искусственным интеллектом.
-      Минималистичный интерфейс, удобный опыт и открытый исходный код.
-    </p>
+<section class="section" id="about">
+  <div class="about-card"><h2 data-i18n="aboutTitle">Создано с идеей.</h2><p data-i18n="aboutText">SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно, уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.</p>
+    <div class="actions"><a class="btn btn-primary" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener" data-i18n="sourceButton">Исходный код ↗</a><a class="btn btn-secondary" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener">MIT License ↗</a></div>
+  </div>
+</section>
 
-    <div class="actions">
-      <a class="btn btn-primary" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener">
-        <span data-i18n="githubButton">Открыть GitHub</span> ↗
-      </a>
-      <a class="btn btn-secondary" href="#features" data-i18n="learnButton">Узнать больше ↓</a>
-    </div>
-    <div class="hero-glow"></div>
-  </header>
-
-  <main>
-    <section class="section" id="features">
-      <div class="section-heading">
-        <h2 data-i18n="featuresTitle">Всё важное. Ничего лишнего.</h2>
-        <p data-i18n="featuresDescription">
-          SzAI создан для комфортного общения с AI-моделями и простого управления диалогами.
-        </p>
-      </div>
-
-      <div class="features">
-        <article class="feature">
-          <div class="feature-icon">✦</div>
-          <h3 data-i18n="feature1Title">AI-модели</h3>
-          <p data-i18n="feature1Text">Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">◈</div>
-          <h3 data-i18n="feature2Title">Свои диалоги</h3>
-          <p data-i18n="feature2Text">Удобная организация общения и управление историей чатов.</p>
-        </article>
-
-        <article class="feature">
-          <div class="feature-icon">⌘</div>
-          <h3 data-i18n="feature3Title">Приватность</h3>
-          <p data-i18n="feature3Text">Ключ API хранится локально на устройстве в защищённом хранилище Keychain.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="energy-section" id="energy">
-      <div class="energy-sticky">
-        <div class="energy-copy">
-          <div class="mini" data-i18n="energyEyebrow">A LITTLE EXTRA ENERGY</div>
-          <h2 data-i18n="energyTitle">Feel the energy.</h2>
-          <p data-i18n="energyDescription">Прокрути страницу. Посмотри на детали.</p>
-        </div>
-
-        <canvas id="can-canvas"></canvas>
-        <div class="energy-vignette"></div>
-
-        <div class="loading" id="loading">
-          <div class="loader"></div>
-          <span data-i18n="loadingText">Загружаем 3D-модель...</span>
-        </div>
-
-        <div class="open-label" id="open-label" data-i18n="openLabel">Открываем банку</div>
-
-        <div class="energy-bottom">
-          <h3 data-i18n="energyBottomTitle">Unleash the moment.</h3>
-          <p data-i18n="energyBottomText">Детали. Свет. Движение. Энергия.</p>
-          <div class="scroll-hint">
-            <span class="scroll-line"></span>
-            <span data-i18n="scrollHint">ПРОКРУТИ ВНИЗ</span>
-            <span class="scroll-line"></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="about">
-      <div class="about-card">
-        <h2 data-i18n="aboutTitle">Создано с идеей.</h2>
-        <p data-i18n="aboutText">
-          SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно,
-          уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.
-        </p>
-        <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener" data-i18n="sourceButton">Исходный код ↗</a>
-          <a class="btn btn-secondary" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener">MIT License ↗</a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" style="padding-top:0">
-      <div class="section-heading">
-        <h2>MIT License</h2>
-        <p data-i18n="licenseDescription">Открытая лицензия проекта SzAI.</p>
-      </div>
-
-      <div class="license">
-        <h3>MIT License</h3>
-        <pre>Copyright (c) 2026 coddervi
+<section class="section" style="padding-top:0">
+  <div class="section-heading"><h2>MIT License</h2><p data-i18n="licenseDescription">Открытая лицензия проекта SzAI.</p></div>
+  <div class="license"><h3>MIT License</h3><pre>Copyright (c) 2026 coddervi
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -605,490 +114,228 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
-        <a class="nav-link" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="officialLicense">Посмотреть оригинальный файл лицензии на GitHub ↗</a>
-      </div>
-    </section>
-  </main>
+    <a class="nav-link" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="officialLicense">Посмотреть оригинальный файл лицензии на GitHub ↗</a>
+  </div>
+</section>
+</main>
 
-  <div class="made">СДЕЛАНО ВАЙБКОДЕРАИМИ!</div>
+<div class="made">СДЕЛАНО ВАЙБКОДЕРАИМИ!</div>
+<footer><div>© 2026 SzAI · coddervi</div><div class="footer-links"><a href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div></footer>
+<button class="model-credit-trigger" id="modelCreditOpen" type="button" aria-haspopup="dialog" aria-controls="modelCreditModal">Авторство модели</button>
+<div class="modal-backdrop" id="modelCreditModal" role="dialog" aria-modal="true" aria-labelledby="modelCreditTitle" aria-hidden="true">
+  <div class="credit-modal">
+    <button class="modal-close" id="modelCreditClose" type="button" aria-label="Закрыть">×</button>
+    <h2 id="modelCreditTitle">Авторство модели</h2>
+    <p>3D-модель Red Bull создана <strong>Patrush</strong> и опубликована по лицензии <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 (CC BY 4.0)</a>.</p>
+  </div>
+</div>
 
-  <footer>
-    <div>© 2026 SzAI · coddervi</div>
-    <div class="footer-links">
-      <a href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
-    </div>
-  </footer>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
-  <!-- Three.js: 3D-сцена и загрузчик модели -->
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-      }
+const canvas=document.querySelector('#can-canvas');
+const loading=document.querySelector('#loading');
+const errorBox=document.querySelector('#model-error');
+const section=document.querySelector('#energy');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x080a10);
+scene.fog=new THREE.Fog(0x080a10,8,19);
+
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);
+camera.position.set(0,0,7.8);
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;
+pmrem.dispose();
+
+scene.add(new THREE.HemisphereLight(0xcbdcff,0x151827,1.8));
+const key=new THREE.DirectionalLight(0xffffff,4.2);key.position.set(4,6,5);scene.add(key);
+const blue=new THREE.PointLight(0x326bff,35,13);blue.position.set(-4,1,2);scene.add(blue);
+const purple=new THREE.PointLight(0x845dff,28,13);purple.position.set(4,-2,-2);scene.add(purple);
+const rim=new THREE.DirectionalLight(0xffffff,2.4);rim.position.set(-3,2,-5);scene.add(rim);
+
+const modelRoot=new THREE.Group();
+scene.add(modelRoot);
+
+let mixer=null;
+let clipDuration=0;
+let loaded=false;
+let targetProgress=0;
+let progress=0;
+let lastY=scrollY;
+
+const MODEL_URL='./assets/red_bull.glb';
+const loader=new GLTFLoader();
+
+loader.load(MODEL_URL,(gltf)=>{
+  const model=gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=bounds.getSize(new THREE.Vector3());
+  const center=bounds.getCenter(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z);
+
+  model.position.sub(center);
+  model.scale.setScalar(3.35/maxDim);
+  modelRoot.add(model);
+
+  // В файле есть встроенный клип Circle|CircleAction (1.25 секунды).
+  // Привязываем время клипа к положению прокрутки страницы.
+  if(gltf.animations && gltf.animations.length){
+    mixer=new THREE.AnimationMixer(model);
+    const clip=gltf.animations[0];
+    clipDuration=clip.duration;
+    const action=mixer.clipAction(clip);
+    action.setLoop(THREE.LoopOnce,1);
+    action.clampWhenFinished=true;
+    action.play();
+    mixer.setTime(0);
+  }
+
+  loaded=true;
+  loading.classList.add('hidden');
+},(event)=>{
+  if(event.total){
+    loading.querySelector('span').textContent=`Загружаем 3D-модель... ${Math.round(event.loaded/event.total*100)}%`;
+  }
+},(err)=>{
+  console.error('GLB loading error:',err);
+  loading.classList.add('hidden');
+  errorBox.style.display='block';
+  errorBox.textContent='Не удалось загрузить red_bull.glb. Проверь, что файл лежит в папке assets рядом с index.html.';
+});
+
+const count=90;
+const positions=new Float32Array(count*3);
+for(let i=0;i<count;i++){
+  positions[i*3]=(Math.random()-.5)*7;
+  positions[i*3+1]=(Math.random()-.5)*7;
+  positions[i*3+2]=(Math.random()-.5)*3;
+}
+const particleGeometry=new THREE.BufferGeometry();
+particleGeometry.setAttribute('position',new THREE.BufferAttribute(positions,3));
+const particles=new THREE.Points(particleGeometry,new THREE.PointsMaterial({color:0x9ebaff,size:.022,transparent:true,opacity:.65,depthWrite:false}));
+scene.add(particles);
+
+function updateScroll(){
+  const rect=section.getBoundingClientRect();
+  const total=section.offsetHeight-innerHeight;
+  targetProgress=THREE.MathUtils.clamp(-rect.top/total,0,1);
+}
+addEventListener('scroll',updateScroll,{passive:true});
+updateScroll();
+
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function animate(){
+  requestAnimationFrame(animate);
+  progress=THREE.MathUtils.lerp(progress,targetProgress,reduceMotion?.18:.075);
+
+  if(loaded){
+    // Медленный дополнительный поворот всей модели поверх встроенной анимации.
+    modelRoot.rotation.y=.18+progress*Math.PI*1.35;
+    modelRoot.rotation.z=Math.sin(progress*Math.PI*2)*.025;
+    const zoom=1+Math.sin(progress*Math.PI)*.17;
+    modelRoot.scale.setScalar(zoom);
+
+    if(mixer && clipDuration>0){
+      mixer.setTime(progress*clipDuration);
     }
-  </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-    const canvas = document.querySelector('#can-canvas');
-    const loading = document.querySelector('#loading');
-    const openLabel = document.querySelector('#open-label');
-    const section = document.querySelector('#energy');
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x080a10);
-    scene.fog = new THREE.Fog(0x080a10, 7, 17);
-
-    const camera = new THREE.PerspectiveCamera(
-      34,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    camera.position.set(0, 0, 7.8);
-
-    const renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: false,
-      powerPreference: 'high-performance'
-    });
-
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
-
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
-
-    scene.add(new THREE.HemisphereLight(0xcbdcff, 0x151827, 2.0));
-
-    const keyLight = new THREE.DirectionalLight(0xffffff, 4.5);
-    keyLight.position.set(4, 6, 5);
-    scene.add(keyLight);
-
-    const blueLight = new THREE.PointLight(0x326bff, 38, 12);
-    blueLight.position.set(-4, 1, 2);
-    scene.add(blueLight);
-
-    const purpleLight = new THREE.PointLight(0x845dff, 30, 12);
-    purpleLight.position.set(4, -2, -2);
-    scene.add(purpleLight);
-
-    const rimLight = new THREE.DirectionalLight(0xffffff, 2.5);
-    rimLight.position.set(-3, 2, -5);
-    scene.add(rimLight);
-
-    // Создаём этикетку для геометрии банки.
-    // Модель банки загружается отдельно; оформление наносится в браузере.
-    function makeRedBullTexture() {
-      const c = document.createElement('canvas');
-      c.width = 2048;
-      c.height = 1024;
-      const ctx = c.getContext('2d');
-
-      const gradient = ctx.createLinearGradient(0, 0, 0, 1024);
-      gradient.addColorStop(0, '#092b66');
-      gradient.addColorStop(.48, '#061c4c');
-      gradient.addColorStop(1, '#07163a');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 2048, 1024);
-
-      // Серебристая центральная полоса.
-      const silver = ctx.createLinearGradient(0, 0, 0, 1024);
-      silver.addColorStop(0, '#e8edf3');
-      silver.addColorStop(.15, '#aeb8c7');
-      silver.addColorStop(.5, '#f7f8fa');
-      silver.addColorStop(.85, '#aab4c3');
-      silver.addColorStop(1, '#e6eaf0');
-      ctx.fillStyle = silver;
-      ctx.fillRect(0, 170, 2048, 680);
-
-      // Синие поля сверху и снизу.
-      ctx.fillStyle = '#08265c';
-      ctx.fillRect(0, 0, 2048, 170);
-      ctx.fillRect(0, 850, 2048, 174);
-
-      // Красный круг.
-      ctx.beginPath();
-      ctx.arc(1024, 500, 205, 0, Math.PI * 2);
-      ctx.fillStyle = '#df182e';
-      ctx.fill();
-
-      // Два стилизованных быка.
-      function bull(x, y, flip) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(flip ? -1 : 1, 1);
-        ctx.fillStyle = '#d71935';
-        ctx.beginPath();
-        ctx.moveTo(-190, -25);
-        ctx.quadraticCurveTo(-115, -105, -38, -54);
-        ctx.lineTo(5, -12);
-        ctx.lineTo(75, -55);
-        ctx.quadraticCurveTo(145, -90, 185, -30);
-        ctx.lineTo(135, 8);
-        ctx.lineTo(175, 55);
-        ctx.lineTo(80, 48);
-        ctx.lineTo(20, 100);
-        ctx.lineTo(-42, 48);
-        ctx.lineTo(-140, 62);
-        ctx.lineTo(-98, 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-      bull(900, 500, false);
-      bull(1148, 500, true);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#071d4d';
-      ctx.font = '900 128px Arial';
-      ctx.fillText('RED BULL', 1024, 735);
-
-      ctx.font = 'bold 36px Arial';
-      ctx.fillText('ENERGY DRINK', 1024, 790);
-
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 37px Arial';
-      ctx.fillText('GIVES YOU WIIINGS', 1024, 105);
-
-      const texture = new THREE.CanvasTexture(c);
-      texture.colorSpace = THREE.SRGBColorSpace;
-      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      return texture;
-    }
-
-    const labelTexture = makeRedBullTexture();
-
-    const canRoot = new THREE.Group();
-    scene.add(canRoot);
-
-    let canModel = null;
-    let pullTab = null;
-    let canLoaded = false;
-    let modelBaseRotation = 0;
-
-    // Публичная CC0-модель алюминиевой банки 330 мл.
-    const MODEL_URL =
-      'https://www.innerscene.com/api/library/drink-can-330-ml-c5bff6cd/download';
-
-    const loader = new GLTFLoader();
-
-    loader.load(
-      MODEL_URL,
-      (gltf) => {
-        canModel = gltf.scene;
-
-        const box = new THREE.Box3().setFromObject(canModel);
-        const size = box.getSize(new THREE.Vector3());
-        const center = box.getCenter(new THREE.Vector3());
-
-        canModel.position.sub(center);
-
-        const maxDimension = Math.max(size.x, size.y, size.z);
-        const scale = 3.15 / maxDimension;
-        canModel.scale.setScalar(scale);
-
-        // Ищем боковую поверхность банки по пропорциям меша.
-        const candidates = [];
-
-        canModel.traverse((object) => {
-          if (!object.isMesh) return;
-
-          object.castShadow = true;
-          object.receiveShadow = true;
-
-          const meshBox = new THREE.Box3().setFromObject(object);
-          const meshSize = meshBox.getSize(new THREE.Vector3());
-          const largest = Math.max(meshSize.x, meshSize.y, meshSize.z);
-          const smallest = Math.min(meshSize.x, meshSize.y, meshSize.z);
-
-          candidates.push({ object, meshSize, largest, smallest });
-
-          const name = object.name.toLowerCase();
-          if (/tab|ring|pull|opener|handle/.test(name)) {
-            pullTab = object;
-          }
-        });
-
-        // Наносим оформление на наиболее подходящий продолговатый меш.
-        candidates.sort((a, b) => b.largest - a.largest);
-        const body = candidates.find((item) =>
-          item.largest > item.smallest * 1.35
-        );
-
-        if (body) {
-          const target = body.object;
-          const applyTexture = (material) => {
-            const m = material.clone();
-            m.map = labelTexture;
-            m.metalness = 0.48;
-            m.roughness = 0.29;
-            m.needsUpdate = true;
-            return m;
-          };
-
-          if (Array.isArray(target.material)) {
-            target.material = target.material.map(applyTexture);
-          } else {
-            target.material = applyTexture(target.material);
-          }
-        }
-
-        canRoot.add(canModel);
-
-        // Подгоняем размер и положение модели.
-        canRoot.scale.setScalar(1);
-        canRoot.position.y = -0.15;
-
-        canLoaded = true;
-        loading.classList.add('hidden');
-      },
-      (event) => {
-        if (event.total) {
-          const percent = Math.round(event.loaded / event.total * 100);
-          loading.querySelector('span').textContent =
-            `Загружаем 3D-модель... ${percent}%`;
-        }
-      },
-      (error) => {
-        console.error('Не удалось загрузить GLB:', error);
-        loading.querySelector('span').textContent =
-          'Не удалось загрузить модель. Проверь подключение к интернету.';
-        loading.querySelector('.loader').style.display = 'none';
-      }
-    );
-
-    // Мягкие частицы вокруг банки.
-    const particleCount = 100;
-    const particlePositions = new Float32Array(particleCount * 3);
-
-    for (let i = 0; i < particleCount; i++) {
-      particlePositions[i * 3] = (Math.random() - .5) * 7;
-      particlePositions[i * 3 + 1] = (Math.random() - .5) * 7;
-      particlePositions[i * 3 + 2] = (Math.random() - .5) * 3;
-    }
-
-    const particleGeometry = new THREE.BufferGeometry();
-    particleGeometry.setAttribute(
-      'position',
-      new THREE.BufferAttribute(particlePositions, 3)
-    );
-
-    const particleMaterial = new THREE.PointsMaterial({
-      color: 0x9ebaff,
-      size: .025,
-      transparent: true,
-      opacity: .7,
-      depthWrite: false
-    });
-
-    const particles = new THREE.Points(particleGeometry, particleMaterial);
-    scene.add(particles);
-
-    let scrollProgress = 0;
-    let targetProgress = 0;
-    let lastScrollY = window.scrollY;
-
-    function updateScroll() {
-      const rect = section.getBoundingClientRect();
-      const total = section.offsetHeight - window.innerHeight;
-      const travelled = Math.max(0, -rect.top);
-      targetProgress = THREE.MathUtils.clamp(travelled / total, 0, 1);
-
-      const scrollingDown = window.scrollY > lastScrollY;
-      lastScrollY = window.scrollY;
-
-      if (targetProgress > .68 && scrollingDown) {
-        openLabel.classList.add('visible');
-      } else {
-        openLabel.classList.remove('visible');
-      }
-    }
-
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    updateScroll();
-
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      scrollProgress = THREE.MathUtils.lerp(
-        scrollProgress,
-        targetProgress,
-        reducedMotion ? .15 : .075
-      );
-
-      const p = scrollProgress;
-
-      if (canLoaded) {
-        // Полный оборот и небольшое движение по оси.
-        canRoot.rotation.y = p * Math.PI * 2.3 + .25;
-        canRoot.rotation.x = Math.sin(p * Math.PI) * .12;
-        canRoot.rotation.z = Math.sin(p * Math.PI * 2) * .035;
-
-        // Банка приближается к камере в середине сцены.
-        const zoom = 1 + Math.sin(p * Math.PI) * .22;
-        canRoot.scale.setScalar(zoom);
-
-        canRoot.position.y = -.15 + Math.sin(p * Math.PI * 2) * .12;
-
-        // Если в GLB есть отдельный меш язычка — приподнимаем его.
-        if (pullTab) {
-          pullTab.rotation.x = p > .66
-            ? THREE.MathUtils.smoothstep(p, .66, .83) * -.55
-            : 0;
-        }
-      }
-
-      particles.rotation.y += .0008;
-      particles.rotation.x = Math.sin(Date.now() * .00015) * .06;
-
-      camera.position.x = Math.sin(p * Math.PI * 2) * .12;
-      camera.position.y = Math.sin(p * Math.PI) * .1;
-      camera.lookAt(0, 0, 0);
-
-      renderer.render(scene, camera);
-    }
-
-    animate();
-
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
-
-  <script>
-    const translations = {
-      ru: {
-        navFeatures:"Возможности",
-        navExperience:"3D Experience",
-        navAbout:"О проекте",
-        heroTag:"OPEN SOURCE AI PROJECT",
-        heroDescription:"Новый взгляд на взаимодействие с искусственным интеллектом. Минималистичный интерфейс, удобный опыт и открытый исходный код.",
-        githubButton:"Открыть GitHub",
-        learnButton:"Узнать больше ↓",
-        featuresTitle:"Всё важное. Ничего лишнего.",
-        featuresDescription:"SzAI создан для комфортного общения с AI-моделями и простого управления диалогами.",
-        feature1Title:"AI-модели",
-        feature1Text:"Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.",
-        feature2Title:"Свои диалоги",
-        feature2Text:"Удобная организация общения и управление историей чатов.",
-        feature3Title:"Приватность",
-        feature3Text:"Ключ API хранится локально на устройстве в защищённом хранилище Keychain.",
-        energyEyebrow:"A LITTLE EXTRA ENERGY",
-        energyTitle:"Feel the energy.",
-        energyDescription:"Прокрути страницу. Посмотри на детали.",
-        loadingText:"Загружаем 3D-модель...",
-        openLabel:"Открываем банку",
-        energyBottomTitle:"Unleash the moment.",
-        energyBottomText:"Детали. Свет. Движение. Энергия.",
-        scrollHint:"ПРОКРУТИ ВНИЗ",
-        aboutTitle:"Создано с идеей.",
-        aboutText:"SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно, уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.",
-        sourceButton:"Исходный код ↗",
-        licenseDescription:"Открытая лицензия проекта SzAI.",
-        officialLicense:"Посмотреть оригинальный файл лицензии на GitHub ↗"
-      },
-      en: {
-        navFeatures:"Features",
-        navExperience:"3D Experience",
-        navAbout:"About",
-        heroTag:"OPEN SOURCE AI PROJECT",
-        heroDescription:"A new way to interact with artificial intelligence. A minimal interface, a thoughtful experience and open source.",
-        githubButton:"Explore GitHub",
-        learnButton:"Discover more ↓",
-        featuresTitle:"Everything you need. Nothing you don't.",
-        featuresDescription:"SzAI is designed for comfortable AI conversations and simple chat management.",
-        feature1Title:"AI models",
-        feature1Text:"Work with supported artificial intelligence models through a connected API.",
-        feature2Title:"Your conversations",
-        feature2Text:"Organize conversations and manage your chat history.",
-        feature3Title:"Privacy",
-        feature3Text:"Your API key is stored locally on your device in the protected Keychain storage.",
-        energyEyebrow:"A LITTLE EXTRA ENERGY",
-        energyTitle:"Feel the energy.",
-        energyDescription:"Scroll down. Take a closer look.",
-        loadingText:"Loading 3D model...",
-        openLabel:"Opening the can",
-        energyBottomTitle:"Unleash the moment.",
-        energyBottomText:"Details. Light. Motion. Energy.",
-        scrollHint:"SCROLL DOWN",
-        aboutTitle:"Built around an idea.",
-        aboutText:"SzAI is an open-source project. We are developing it step by step, focusing on usability, design and AI capabilities.",
-        sourceButton:"Source code ↗",
-        licenseDescription:"The open-source license of SzAI.",
-        officialLicense:"View the original license on GitHub ↗"
-      },
-      zh: {
-        navFeatures:"功能",
-        navExperience:"3D 体验",
-        navAbout:"关于项目",
-        heroTag:"开源 AI 项目",
-        heroDescription:"以全新的方式体验人工智能。简洁的界面、精心设计的体验与开放源代码。",
-        githubButton:"查看 GitHub",
-        learnButton:"了解更多 ↓",
-        featuresTitle:"只保留重要的功能。",
-        featuresDescription:"SzAI 致力于提供舒适的 AI 对话体验和简单的聊天管理。",
-        feature1Title:"AI 模型",
-        feature1Text:"通过已连接的 API 使用受支持的人工智能模型。",
-        feature2Title:"对话管理",
-        feature2Text:"轻松整理对话并管理聊天记录。",
-        feature3Title:"隐私保护",
-        feature3Text:"API 密钥保存在设备本地的安全 Keychain 存储中。",
-        energyEyebrow:"A LITTLE EXTRA ENERGY",
-        energyTitle:"感受能量。",
-        energyDescription:"向下滚动，探索每一个细节。",
-        loadingText:"正在加载 3D 模型...",
-        openLabel:"正在打开罐子",
-        energyBottomTitle:"释放这一刻。",
-        energyBottomText:"细节。光线。运动。能量。",
-        scrollHint:"向下滚动",
-        aboutTitle:"始于一个想法。",
-        aboutText:"SzAI 是一个开源项目。我们持续改进产品，专注于易用性、设计和人工智能能力。",
-        sourceButton:"源代码 ↗",
-        licenseDescription:"SzAI 项目的开源许可证。",
-        officialLicense:"在 GitHub 查看原始许可证 ↗"
-      }
-    };
-
-    const languageSelect = document.getElementById('language');
-
-    function setLanguage(lang) {
-      const dictionary = translations[lang] || translations.ru;
-      document.documentElement.lang = lang;
-
-      document.querySelectorAll('[data-i18n]').forEach((element) => {
-        const key = element.dataset.i18n;
-        if (dictionary[key]) element.textContent = dictionary[key];
-      });
-
-      localStorage.setItem('szai-language', lang);
-    }
-
-    languageSelect.addEventListener('change', (event) => {
-      setLanguage(event.target.value);
-    });
-
-    const savedLanguage = localStorage.getItem('szai-language') || 'ru';
-    languageSelect.value = savedLanguage;
-    setLanguage(savedLanguage);
-  </script>
+  }
+
+  particles.rotation.y+=.0007;
+  particles.rotation.x=Math.sin(performance.now()*.00015)*.05;
+  camera.position.x=Math.sin(progress*Math.PI*2)*.10;
+  camera.position.y=Math.sin(progress*Math.PI)*.08;
+  camera.lookAt(0,0,0);
+  renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+  renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+
+<script>
+const creditOpen=document.getElementById('modelCreditOpen');
+const creditModal=document.getElementById('modelCreditModal');
+const creditClose=document.getElementById('modelCreditClose');
+function openCreditModal(){creditModal.classList.add('open');creditModal.setAttribute('aria-hidden','false');creditClose.focus();}
+function closeCreditModal(){creditModal.classList.remove('open');creditModal.setAttribute('aria-hidden','true');creditOpen.focus();}
+creditOpen.addEventListener('click',openCreditModal);
+creditClose.addEventListener('click',closeCreditModal);
+creditModal.addEventListener('click',event=>{if(event.target===creditModal)closeCreditModal();});
+addEventListener('keydown',event=>{if(event.key==='Escape'&&creditModal.classList.contains('open'))closeCreditModal();});
+
+const translations={
+ru:{
+navFeatures:'Возможности',navExperience:'3D Experience',navAbout:'О проекте',heroTag:'OPEN SOURCE AI PROJECT',
+heroDescription:'Новый взгляд на взаимодействие с искусственным интеллектом. Минималистичный интерфейс, удобный опыт и открытый исходный код.',
+githubButton:'Открыть GitHub',learnButton:'Узнать больше ↓',featuresTitle:'Всё важное. Ничего лишнего.',
+featuresDescription:'SzAI создан для комфортного общения с AI-моделями и простого управления диалогами.',
+feature1Title:'AI-модели',feature1Text:'Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.',
+feature2Title:'Свои диалоги',feature2Text:'Удобная организация общения и управление историей чатов.',
+feature3Title:'Приватность',feature3Text:'Ключ API хранится локально на устройстве в защищённом хранилище Keychain.',
+energyEyebrow:'A LITTLE EXTRA ENERGY',energyTitle:'Feel the energy.',energyDescription:'Прокрути страницу. Посмотри на детали.',
+loadingText:'Загружаем 3D-модель...',energyBottomTitle:'Unleash the moment.',energyBottomText:'Детали. Свет. Движение. Энергия.',
+scrollHint:'ПРОКРУТИ ВНИЗ',aboutTitle:'Создано с идеей.',aboutText:'SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно, уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.',
+sourceButton:'Исходный код ↗',licenseDescription:'Открытая лицензия проекта SzAI.',officialLicense:'Посмотреть оригинальный файл лицензии на GitHub ↗'
+},
+en:{
+navFeatures:'Features',navExperience:'3D Experience',navAbout:'About',heroTag:'OPEN SOURCE AI PROJECT',
+heroDescription:'A new way to interact with artificial intelligence. A minimal interface, a thoughtful experience and open source.',
+githubButton:'Explore GitHub',learnButton:'Discover more ↓',featuresTitle:'Everything you need. Nothing you don’t.',
+featuresDescription:'SzAI is designed for comfortable AI conversations and simple chat management.',
+feature1Title:'AI models',feature1Text:'Work with supported artificial intelligence models through a connected API.',
+feature2Title:'Your conversations',feature2Text:'Organize conversations and manage your chat history.',
+feature3Title:'Privacy',feature3Text:'Your API key is stored locally on your device in protected Keychain storage.',
+energyEyebrow:'A LITTLE EXTRA ENERGY',energyTitle:'Feel the energy.',energyDescription:'Scroll down. Take a closer look.',
+loadingText:'Loading 3D model...',energyBottomTitle:'Unleash the moment.',energyBottomText:'Details. Light. Motion. Energy.',
+scrollHint:'SCROLL DOWN',aboutTitle:'Built around an idea.',aboutText:'SzAI is an open-source project. We are developing it step by step, focusing on usability, design and AI capabilities.',
+sourceButton:'Source code ↗',licenseDescription:'The open-source license of SzAI.',officialLicense:'View the original license on GitHub ↗'
+},
+zh:{
+navFeatures:'功能',navExperience:'3D 体验',navAbout:'关于项目',heroTag:'开源 AI 项目',
+heroDescription:'以全新的方式体验人工智能。简洁的界面、精心设计的体验与开放源代码。',
+githubButton:'查看 GitHub',learnButton:'了解更多 ↓',featuresTitle:'只保留重要的功能。',
+featuresDescription:'SzAI 致力于提供舒适的 AI 对话体验和简单的聊天管理。',
+feature1Title:'AI 模型',feature1Text:'通过已连接的 API 使用受支持的人工智能模型。',
+feature2Title:'对话管理',feature2Text:'轻松整理对话并管理聊天记录。',
+feature3Title:'隐私保护',feature3Text:'API 密钥保存在设备本地的安全 Keychain 存储中。',
+energyEyebrow:'A LITTLE EXTRA ENERGY',energyTitle:'感受能量。',energyDescription:'向下滚动，探索每一个细节。',
+loadingText:'正在加载 3D 模型...',energyBottomTitle:'释放这一刻。',energyBottomText:'细节。光线。运动。能量。',
+scrollHint:'向下滚动',aboutTitle:'始于一个想法。',aboutText:'SzAI 是一个开源项目。我们持续改进产品，专注于易用性、设计和人工智能能力。',
+sourceButton:'源代码 ↗',licenseDescription:'SzAI 项目的开源许可证。',officialLicense:'在 GitHub 查看原始许可证 ↗'
+}};
+const select=document.getElementById('language');
+function setLanguage(lang){
+  const dict=translations[lang]||translations.ru;
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const value=dict[el.dataset.i18n];
+    if(value)el.textContent=value;
+  });
+  localStorage.setItem('szai-language',lang);
+}
+select.addEventListener('change',e=>setLanguage(e.target.value));
+const saved=localStorage.getItem('szai-language')||'ru';
+select.value=saved;
+setLanguage(saved);
+</script>
 </body>
 </html>
