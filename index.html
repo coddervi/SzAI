@@ -2,192 +2,591 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090910">
-<meta name="description" content="SzAI — your personal AI space. Open-source AI application.">
-<title>SzAI — Your AI Space</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="SzAI — современный AI-клиент. Открытый исходный код, MIT License.">
+  <title>SzAI — Think beyond</title>
 
-<style>
-:root {
-  --bg:#090910;
-  --panel:#12121e;
-  --text:#f7f5ff;
-  --muted:#a19db4;
-  --purple:#9870ff;
-  --pink:#db83ff;
-  --border:rgba(255,255,255,.09);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:Inter,sans-serif;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-.glow{position:fixed;width:650px;height:650px;top:-350px;left:50%;transform:translateX(-50%);background:#753cff;filter:blur(180px);opacity:.25;pointer-events:none;z-index:-1}
-nav{width:min(1160px,calc(100% - 32px));margin:18px auto;padding:13px 17px;display:flex;align-items:center;justify-content:space-between;background:#171625cc;border:1px solid var(--border);border-radius:17px;backdrop-filter:blur(20px);position:sticky;top:12px;z-index:10}
-.logo{font-size:22px;font-weight:900;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
-.logo-icon{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#bd9aff,#7043e9);display:grid;place-items:center}
-.links{display:flex;gap:25px;font-size:12px;color:var(--muted);font-weight:600}
-.links a:hover{color:white}
-.nav-right{display:flex;align-items:center;gap:12px}
-select{background:#201c31;color:white;border:1px solid var(--border);padding:10px 12px;border-radius:10px;font-weight:600;cursor:pointer}
-.github,.primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:white;color:#111;padding:12px 17px;border-radius:11px;font-size:12px;font-weight:800;transition:.25s}
-.github:hover,.primary:hover{transform:translateY(-3px);box-shadow:0 10px 30px #9870ff44}
-.hero{width:min(1100px,calc(100% - 32px));margin:115px auto 110px;text-align:center}
-.eyebrow{display:inline-block;padding:9px 15px;border:1px solid #a77aff55;background:#8c5cff16;color:#c8afff;border-radius:50px;font-size:11px;font-weight:700;margin-bottom:28px}
-h1{font-size:clamp(58px,10vw,110px);line-height:1;letter-spacing:-8px;font-weight:900}
-.gradient{background:linear-gradient(100deg,#fff,#b99bff,#e18bff);background-clip:text;-webkit-background-clip:text;color:transparent}
-.description{max-width:620px;margin:27px auto 32px;color:var(--muted);font-size:16px;line-height:1.9}
-.actions{display:flex;justify-content:center;gap:13px;flex-wrap:wrap}
-.secondary{padding:12px 18px;border:1px solid var(--border);border-radius:11px;font-size:12px;font-weight:700}
-.secondary:hover{background:#ffffff10}
-.preview{max-width:850px;margin:75px auto 0;padding:12px;border:1px solid #ffffff22;border-radius:22px;background:linear-gradient(145deg,#28233c,#10101a);box-shadow:0 35px 100px #0009}
-.window{min-height:370px;background:#0d0d16;border-radius:14px;display:grid;grid-template-columns:180px 1fr;text-align:left;overflow:hidden}
-.sidebar{padding:23px 15px;background:#11111c;border-right:1px solid var(--border)}
-.sidebar strong{display:block;margin-bottom:28px}
-.side{padding:12px;font-size:11px;color:#aaa6bb;border-radius:9px;margin-bottom:7px}
-.side.active{background:#8b5cff25;color:#c5aaff}
-.chat{padding:23px;display:flex;flex-direction:column}
-.chat-header{padding-bottom:15px;border-bottom:1px solid var(--border);font-size:12px;color:#c5bddc}
-.message{margin-top:30px;max-width:85%;padding:14px;border-radius:12px;background:#191827;color:#ddd8ed;font-size:11px;line-height:1.8}
-.message.user{align-self:flex-end;background:#7048c9;color:white;margin-top:16px}
-.chat-input{margin-top:auto;border:1px solid var(--border);border-radius:11px;padding:13px;color:#777386;font-size:11px}
-section.content{width:min(1100px,calc(100% - 32px));margin:125px auto}
-.heading{text-align:center;margin-bottom:45px}
-.heading h2{font-size:clamp(32px,5vw,48px);letter-spacing:-2px;margin-bottom:14px}
-.heading p{color:var(--muted);font-size:13px;line-height:1.8}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
-.feature{padding:27px;min-height:205px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,#191827,#101019);transition:.3s}
-.feature:hover{transform:translateY(-6px);border-color:#a77aff66}
-.feature-icon{width:43px;height:43px;border-radius:13px;background:#986cff22;display:grid;place-items:center;font-size:21px;margin-bottom:22px}
-.feature h3{font-size:15px;margin-bottom:10px}
-.feature p{font-size:12px;color:var(--muted);line-height:1.8}
-.about{padding:52px 25px;border:1px solid var(--border);border-radius:23px;text-align:center;background:radial-gradient(circle at 90% 10%,#925cff25,transparent 45%),#12111d}
-.about h2{font-size:38px;letter-spacing:-2px;margin-bottom:16px}
-.about p{max-width:640px;margin:0 auto 25px;color:var(--muted);font-size:13px;line-height:1.9}
-.badges{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:20px 0}
-.badge{padding:8px 13px;border:1px solid var(--border);background:#ffffff08;border-radius:8px;font-size:11px;color:#c8c0dd}
-.license{border:1px solid var(--border);border-radius:20px;background:#11111c;overflow:hidden}
-.license-top{padding:25px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.license-top h3{font-size:19px}
-.license-top p{font-size:12px;color:var(--muted);margin-top:7px}
-.license pre{padding:25px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c8c2d8;font:12px/1.9 monospace}
-.license-bottom{padding:17px 25px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
-footer{padding:35px 20px;text-align:center;border-top:1px solid var(--border);font-size:12px;color:#777386;line-height:2}
-footer strong{color:#c4aaff}
-@media(max-width:750px){
- .links{display:none}
- h1{letter-spacing:-4px}
- .features{grid-template-columns:1fr}
- .window{grid-template-columns:105px 1fr}
- .sidebar{padding:15px 7px}
- .side{font-size:9px;padding:9px 5px}
- .chat{padding:14px}
- .about h2{font-size:29px}
- .preview{transform:none}
-}
-</style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #08090d;
+      --panel: #11131b;
+      --text: #f7f7fb;
+      --muted: #9295a5;
+      --purple: #9474ff;
+      --blue: #5b8cff;
+      --line: rgba(255,255,255,.1);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg); }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: var(--bg);
+      font-family: Inter, sans-serif;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .nav {
+      height: 76px;
+      padding: 0 7%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: absolute;
+      z-index: 20;
+      top: 0;
+      width: 100%;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+      background: rgba(8,9,13,.48);
+      backdrop-filter: blur(24px);
+    }
+
+    .brand {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg,#a18aff,#5d65ff);
+      box-shadow: 0 5px 25px #8065ff55;
+      font-size: 18px;
+    }
+
+    .nav-right { display:flex; align-items:center; gap:26px; }
+    .nav-link { color:#c6c7d0; font-size:13px; transition:.2s; }
+    .nav-link:hover { color:white; }
+
+    .language {
+      background: #171923;
+      color: white;
+      border: 1px solid var(--line);
+      padding: 10px 13px;
+      border-radius: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .hero {
+      min-height: 850px;
+      padding: 190px 24px 100px;
+      display: flex;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 20%,rgba(112,82,255,.19),transparent 48%),
+        radial-gradient(ellipse at 80% 75%,rgba(45,99,255,.10),transparent 40%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      border: 1px solid rgba(164,143,255,.28);
+      background: rgba(130,105,255,.09);
+      color: #c4b8ff;
+      border-radius: 100px;
+      padding: 9px 15px;
+      font-size: 12px;
+      letter-spacing: .4px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      background: #9c83ff;
+      border-radius: 50%;
+      box-shadow: 0 0 12px #9c83ff;
+    }
+
+    h1 {
+      font-size: clamp(62px,11vw,132px);
+      letter-spacing: -.095em;
+      line-height: .95;
+      margin: 34px 0 24px;
+      font-weight: 800;
+      background: linear-gradient(180deg,#fff 25%,#aaa8c2 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      max-width: 620px;
+      color: var(--muted);
+      font-size: clamp(16px,2vw,20px);
+      line-height: 1.7;
+      margin: 0 auto 34px;
+    }
+
+    .actions { display:flex; gap:13px; flex-wrap:wrap; justify-content:center; }
+    .btn {
+      display: inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      padding: 15px 23px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 650;
+      transition: transform .2s, box-shadow .2s, background .2s;
+    }
+    .btn:hover { transform: translateY(-3px); }
+    .btn-primary {
+      background: #f4f2ff;
+      color: #171321;
+      box-shadow: 0 8px 35px #9a7cff35;
+    }
+    .btn-secondary {
+      background: rgba(255,255,255,.055);
+      border: 1px solid var(--line);
+      color: white;
+    }
+
+    .hero-glow {
+      position:absolute;
+      width:600px;
+      height:300px;
+      border-radius:50%;
+      background:#775aff;
+      filter:blur(150px);
+      opacity:.12;
+      bottom:-190px;
+      pointer-events:none;
+    }
+
+    .section {
+      max-width: 1180px;
+      padding: 125px 28px;
+      margin: auto;
+    }
+
+    .section-heading { text-align:center; margin-bottom:55px; }
+    .section-heading h2 {
+      font-size:clamp(35px,5vw,62px);
+      letter-spacing:-.065em;
+      margin:0 0 16px;
+    }
+    .section-heading p {
+      color:var(--muted);
+      font-size:16px;
+      line-height:1.7;
+      max-width:620px;
+      margin:auto;
+    }
+
+    .features {
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:17px;
+    }
+
+    .feature {
+      min-height:230px;
+      padding:29px;
+      border-radius:23px;
+      border:1px solid var(--line);
+      background:linear-gradient(145deg,#151722,#0e1017);
+      transition:.25s;
+    }
+    .feature:hover {
+      transform:translateY(-5px);
+      border-color:rgba(157,133,255,.4);
+    }
+    .feature-icon {
+      width:46px;
+      height:46px;
+      display:grid;
+      place-items:center;
+      border-radius:15px;
+      background:linear-gradient(135deg,#8e72ff33,#4f8dff22);
+      font-size:22px;
+      margin-bottom:26px;
+    }
+    .feature h3 { font-size:18px; margin:0 0 12px; }
+    .feature p { color:var(--muted); line-height:1.7; font-size:14px; margin:0; }
+
+    /* RED BULL SCROLL EXPERIENCE */
+
+    .energy-section {
+      position:relative;
+      height:320vh;
+      background:
+        radial-gradient(ellipse at 50% 35%,rgba(40,70,145,.23),transparent 55%),
+        #07090e;
+      border-top:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+
+    .energy-sticky {
+      position:sticky;
+      top:0;
+      height:100vh;
+      min-height:620px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      isolation:isolate;
+    }
+
+    .energy-copy {
+      position:absolute;
+      z-index:4;
+      top:12%;
+      left:0;
+      width:100%;
+      text-align:center;
+      padding:0 20px;
+      pointer-events:none;
+    }
+
+    .energy-copy .mini {
+      color:#9bbaff;
+      text-transform:uppercase;
+      letter-spacing:4px;
+      font-size:10px;
+      font-weight:700;
+    }
+
+    .energy-copy h2 {
+      font-size:clamp(38px,7vw,82px);
+      letter-spacing:-.075em;
+      margin:17px 0 12px;
+      line-height:1;
+    }
+
+    .energy-copy p {
+      color:#a5a9b9;
+      font-size:14px;
+      line-height:1.6;
+    }
+
+    #can-canvas {
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:2;
+      display:block;
+      outline:none;
+    }
+
+    .energy-vignette {
+      position:absolute;
+      inset:0;
+      z-index:3;
+      pointer-events:none;
+      background:
+        linear-gradient(90deg,rgba(5,7,12,.42),transparent 25%,transparent 75%,rgba(5,7,12,.42)),
+        linear-gradient(0deg,rgba(5,7,12,.65),transparent 30%,transparent 75%,rgba(5,7,12,.3));
+    }
+
+    .energy-bottom {
+      position:absolute;
+      bottom:7%;
+      z-index:5;
+      text-align:center;
+      width:100%;
+      padding:0 20px;
+      pointer-events:none;
+    }
+
+    .energy-bottom h3 {
+      font-size:clamp(25px,4vw,48px);
+      letter-spacing:-.055em;
+      margin:0 0 10px;
+    }
+    .energy-bottom p { color:#9ba0b2; font-size:13px; }
+
+    .scroll-hint {
+      display:inline-flex;
+      gap:9px;
+      align-items:center;
+      color:#aeb3c5;
+      font-size:11px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      margin-top:23px;
+      opacity:.8;
+    }
+
+    .scroll-line {
+      width:38px;
+      height:1px;
+      background:#aeb3c5;
+    }
+
+    .loading {
+      position:absolute;
+      z-index:8;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      gap:14px;
+      background:#080a10;
+      transition:opacity .6s;
+      pointer-events:none;
+    }
+    .loading.hidden { opacity:0; }
+    .loader {
+      width:35px;height:35px;
+      border:2px solid #ffffff20;
+      border-top-color:#a28bff;
+      border-radius:50%;
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading span { color:#a6a9b8;font-size:12px; }
+
+    .open-label {
+      position:absolute;
+      bottom:19%;
+      z-index:6;
+      left:0;
+      width:100%;
+      text-align:center;
+      color:#b5c8ff;
+      font-size:12px;
+      letter-spacing:2px;
+      text-transform:uppercase;
+      opacity:0;
+      transition:opacity .3s;
+      pointer-events:none;
+    }
+    .open-label.visible { opacity:1; }
+
+    .about-card {
+      padding:55px;
+      border:1px solid var(--line);
+      border-radius:28px;
+      background:
+        radial-gradient(ellipse at 90% 10%,#765bff20,transparent 45%),
+        #11131b;
+      text-align:center;
+    }
+    .about-card h2 {
+      font-size:clamp(35px,5vw,58px);
+      letter-spacing:-.06em;
+      margin:0 0 16px;
+    }
+    .about-card p {
+      color:var(--muted);
+      line-height:1.8;
+      max-width:650px;
+      margin:0 auto 28px;
+    }
+
+    .license {
+      max-width:900px;
+      margin:0 auto;
+      padding:30px;
+      background:#0e1017;
+      border:1px solid var(--line);
+      border-radius:20px;
+    }
+    .license h3 { margin-top:0; }
+    .license pre {
+      white-space:pre-wrap;
+      overflow-wrap:anywhere;
+      color:#aeb1c0;
+      font:12px/1.8 Inter,sans-serif;
+    }
+
+    footer {
+      border-top:1px solid var(--line);
+      padding:35px 7%;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:20px;
+      flex-wrap:wrap;
+      color:#888c9c;
+      font-size:12px;
+    }
+
+    .footer-links { display:flex; gap:20px; flex-wrap:wrap; }
+    .footer-links a:hover { color:white; }
+
+    .made {
+      text-align:center;
+      padding:28px 15px 45px;
+      font-weight:900;
+      font-size:clamp(17px,3vw,27px);
+      letter-spacing:1px;
+      background:linear-gradient(90deg,#9b83ff,#6fa9ff,#e6a8ff);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    @media(max-width:800px) {
+      .nav { padding:0 20px; }
+      .nav-link { display:none; }
+      .hero { min-height:760px; padding-top:170px; }
+      .features { grid-template-columns:1fr; }
+      .feature { min-height:190px; }
+      .section { padding:90px 20px; }
+      .energy-section { height:260vh; }
+      .energy-copy { top:12%; }
+      .energy-copy p { max-width:310px; margin:auto; }
+      .about-card { padding:35px 22px; }
+      .energy-bottom { bottom:7%; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      html { scroll-behavior:auto; }
+      *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; }
+    }
+  </style>
 </head>
 
 <body>
-<div class="glow"></div>
+  <nav class="nav">
+    <a class="brand" href="#">
+      <span class="brand-icon">S</span>
+      <span>SzAI</span>
+    </a>
 
-<nav>
-  <a class="logo" href="#"><span class="logo-icon">S</span> SzAI</a>
-  <div class="links">
-    <a href="#features" data-i18n="navFeatures">Возможности</a>
-    <a href="#about" data-i18n="navAbout">О проекте</a>
-    <a href="#license" data-i18n="navLicense">Лицензия</a>
-  </div>
-  <div class="nav-right">
-    <select id="language" aria-label="Select language">
-      <option value="ru">🇷🇺 RU</option>
-      <option value="en">🇬🇧 EN</option>
-      <option value="zh">🇨🇳 中文</option>
-    </select>
-    <a class="github" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener">GitHub ↗</a>
-  </div>
-</nav>
+    <div class="nav-right">
+      <a class="nav-link" href="#features" data-i18n="navFeatures">Возможности</a>
+      <a class="nav-link" href="#energy" data-i18n="navExperience">3D Experience</a>
+      <a class="nav-link" href="#about" data-i18n="navAbout">О проекте</a>
+      <select class="language" id="language" aria-label="Language">
+        <option value="ru">RU</option>
+        <option value="en">EN</option>
+        <option value="zh">中文</option>
+      </select>
+    </div>
+  </nav>
 
-<main>
-<section class="hero">
-  <div class="eyebrow" data-i18n="eyebrow">✦ YOUR PERSONAL AI SPACE</div>
-  <h1>Meet <span class="gradient">SzAI.</span></h1>
-  <p class="description" data-i18n="heroDescription">
-    Новое пространство для общения с искусственным интеллектом.
-    Выбирайте модели, создавайте диалоги и открывайте новые возможности AI.
-  </p>
-  <div class="actions">
-    <a class="primary" href="https://github.com/coddervi/SzAI" data-i18n="openProject">Посмотреть проект ↗</a>
-    <a class="secondary" href="#features" data-i18n="explore">Исследовать SzAI ↓</a>
-  </div>
+  <header class="hero">
+    <div class="eyebrow">
+      <span class="eyebrow-dot"></span>
+      <span data-i18n="heroTag">OPEN SOURCE AI PROJECT</span>
+    </div>
 
-  <div class="preview">
-    <div class="window">
-      <aside class="sidebar">
-        <strong>✦ SzAI</strong>
-        <div class="side active" data-i18n="newChat">＋ Новый чат</div>
-        <div class="side" data-i18n="history">◷ История</div>
-        <div class="side" data-i18n="settings">⚙ Настройки</div>
-        <div class="side" data-i18n="profile">◉ Профиль</div>
-      </aside>
-      <div class="chat">
-        <div class="chat-header">SzAI · AI Assistant</div>
-        <div class="message" data-i18n="demoHello">Привет! Я твой AI-ассистент. Чем могу помочь сегодня?</div>
-        <div class="message user" data-i18n="demoQuestion">Расскажи, что такое искусственный интеллект.</div>
-        <div class="message" data-i18n="demoAnswer">Искусственный интеллект — это технологии, позволяющие компьютерам выполнять задачи, которые обычно требуют человеческого мышления.</div>
-        <div class="chat-input" data-i18n="inputPlaceholder">Напишите сообщение... ＋</div>
+    <h1>SzAI<span style="color:#9a82ff">.</span></h1>
+
+    <p data-i18n="heroDescription">
+      Новый взгляд на взаимодействие с искусственным интеллектом.
+      Минималистичный интерфейс, удобный опыт и открытый исходный код.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener">
+        <span data-i18n="githubButton">Открыть GitHub</span> ↗
+      </a>
+      <a class="btn btn-secondary" href="#features" data-i18n="learnButton">Узнать больше ↓</a>
+    </div>
+    <div class="hero-glow"></div>
+  </header>
+
+  <main>
+    <section class="section" id="features">
+      <div class="section-heading">
+        <h2 data-i18n="featuresTitle">Всё важное. Ничего лишнего.</h2>
+        <p data-i18n="featuresDescription">
+          SzAI создан для комфортного общения с AI-моделями и простого управления диалогами.
+        </p>
       </div>
-    </div>
-  </div>
-</section>
 
-<section class="content" id="features">
-  <div class="heading">
-    <h2 data-i18n="featuresTitle">Больше, чем <span class="gradient">просто чат.</span></h2>
-    <p data-i18n="featuresSubtitle">Всё необходимое для комфортной работы с искусственным интеллектом.</p>
-  </div>
-  <div class="features">
-    <article class="feature"><div class="feature-icon">✦</div><h3 data-i18n="f1Title">AI-модели</h3><p data-i18n="f1Text">Выбирайте подходящие модели искусственного интеллекта для своих задач.</p></article>
-    <article class="feature"><div class="feature-icon">◷</div><h3 data-i18n="f2Title">История диалогов</h3><p data-i18n="f2Text">Возвращайтесь к предыдущим разговорам и продолжайте общение.</p></article>
-    <article class="feature"><div class="feature-icon">⚡</div><h3 data-i18n="f3Title">Удобный интерфейс</h3><p data-i18n="f3Text">Минималистичный дизайн для комфортного взаимодействия с AI.</p></article>
-    <article class="feature"><div class="feature-icon">🔐</div><h3 data-i18n="f4Title">Локальное хранение</h3><p data-i18n="f4Text">API-ключ хранится локально на устройстве в защищённом хранилище Keychain.</p></article>
-    <article class="feature"><div class="feature-icon">☁</div><h3 data-i18n="f5Title">OpenRouter</h3><p data-i18n="f5Text">Подключение к AI-моделям через OpenRouter API.</p></article>
-    <article class="feature"><div class="feature-icon">⌘</div><h3 data-i18n="f6Title">Open Source</h3><p data-i18n="f6Text">Открытый исходный код и развитие проекта вместе с сообществом.</p></article>
-  </div>
-</section>
+      <div class="features">
+        <article class="feature">
+          <div class="feature-icon">✦</div>
+          <h3 data-i18n="feature1Title">AI-модели</h3>
+          <p data-i18n="feature1Text">Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.</p>
+        </article>
 
-<section class="content" id="about">
-  <div class="about">
-    <h2 data-i18n="aboutTitle">Built for the <span class="gradient">future.</span></h2>
-    <p data-i18n="aboutText">SzAI — проект, посвящённый созданию удобного и современного пространства для работы с искусственным интеллектом. Мы верим, что технологии должны быть доступными, понятными и открытыми.</p>
-    <a class="primary" href="https://github.com/coddervi/SzAI" data-i18n="githubProject">Открыть GitHub ↗</a>
-  </div>
-</section>
+        <article class="feature">
+          <div class="feature-icon">◈</div>
+          <h3 data-i18n="feature2Title">Свои диалоги</h3>
+          <p data-i18n="feature2Text">Удобная организация общения и управление историей чатов.</p>
+        </article>
 
-<section class="content" id="license">
-  <div class="heading">
-    <h2 data-i18n="licenseTitle">Open <span class="gradient">Source.</span></h2>
-    <p data-i18n="licenseSubtitle">Открытый код. Прозрачная разработка. Возможность внести свой вклад.</p>
-    <div class="badges">
-      <span class="badge">MIT License</span>
-      <span class="badge">Open Source</span>
-      <span class="badge">© 2026 coddervi</span>
-    </div>
-  </div>
+        <article class="feature">
+          <div class="feature-icon">⌘</div>
+          <h3 data-i18n="feature3Title">Приватность</h3>
+          <p data-i18n="feature3Text">Ключ API хранится локально на устройстве в защищённом хранилище Keychain.</p>
+        </article>
+      </div>
+    </section>
 
-  <div class="license">
-    <div class="license-top">
-      <div>
+    <section class="energy-section" id="energy">
+      <div class="energy-sticky">
+        <div class="energy-copy">
+          <div class="mini" data-i18n="energyEyebrow">A LITTLE EXTRA ENERGY</div>
+          <h2 data-i18n="energyTitle">Feel the energy.</h2>
+          <p data-i18n="energyDescription">Прокрути страницу. Посмотри на детали.</p>
+        </div>
+
+        <canvas id="can-canvas"></canvas>
+        <div class="energy-vignette"></div>
+
+        <div class="loading" id="loading">
+          <div class="loader"></div>
+          <span data-i18n="loadingText">Загружаем 3D-модель...</span>
+        </div>
+
+        <div class="open-label" id="open-label" data-i18n="openLabel">Открываем банку</div>
+
+        <div class="energy-bottom">
+          <h3 data-i18n="energyBottomTitle">Unleash the moment.</h3>
+          <p data-i18n="energyBottomText">Детали. Свет. Движение. Энергия.</p>
+          <div class="scroll-hint">
+            <span class="scroll-line"></span>
+            <span data-i18n="scrollHint">ПРОКРУТИ ВНИЗ</span>
+            <span class="scroll-line"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="about-card">
+        <h2 data-i18n="aboutTitle">Создано с идеей.</h2>
+        <p data-i18n="aboutText">
+          SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно,
+          уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener" data-i18n="sourceButton">Исходный код ↗</a>
+          <a class="btn btn-secondary" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener">MIT License ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0">
+      <div class="section-heading">
+        <h2>MIT License</h2>
+        <p data-i18n="licenseDescription">Открытая лицензия проекта SzAI.</p>
+      </div>
+
+      <div class="license">
         <h3>MIT License</h3>
-        <p data-i18n="licenseCopyright">Copyright (c) 2026 coddervi</p>
-      </div>
-      <a class="primary" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="viewLicense">Открыть LICENSE ↗</a>
-    </div>
-    <pre id="licenseText">MIT License
-
-Copyright (c) 2026 coddervi
+        <pre>Copyright (c) 2026 coddervi
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -206,120 +605,490 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre>
-    <div class="license-bottom" data-i18n="licenseNote">Оригинальный юридический текст лицензии MIT. Полная версия находится в репозитории SzAI.</div>
-  </div>
-</section>
-</main>
+        <a class="nav-link" href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener" data-i18n="officialLicense">Посмотреть оригинальный файл лицензии на GitHub ↗</a>
+      </div>
+    </section>
+  </main>
 
-<footer>
-  <p><strong>SzAI</strong> © 2026 · <span data-i18n="footerMade">Создано с увлечением.</span></p>
-  <p data-i18n="footerOpen">Независимый проект с открытым исходным кодом.</p>
-  <p><a href="https://github.com/coddervi/SzAI">github.com/coddervi/SzAI</a></p>
-</footer>
+  <div class="made">СДЕЛАНО ВАЙБКОДЕРАИМИ!</div>
 
-<script>
-const translations = {
-ru: {
- navFeatures:"Возможности",navAbout:"О проекте",navLicense:"Лицензия",
- eyebrow:"✦ YOUR PERSONAL AI SPACE",
- heroDescription:"Новое пространство для общения с искусственным интеллектом. Выбирайте модели, создавайте диалоги и открывайте новые возможности AI.",
- openProject:"Посмотреть проект ↗",explore:"Исследовать SzAI ↓",
- newChat:"＋ Новый чат",history:"◷ История",settings:"⚙ Настройки",profile:"◉ Профиль",
- demoHello:"Привет! Я твой AI-ассистент. Чем могу помочь сегодня?",
- demoQuestion:"Расскажи, что такое искусственный интеллект.",
- demoAnswer:"Искусственный интеллект — это технологии, позволяющие компьютерам выполнять задачи, которые обычно требуют человеческого мышления.",
- inputPlaceholder:"Напишите сообщение... ＋",
- featuresTitle:'Больше, чем <span class="gradient">просто чат.</span>',
- featuresSubtitle:"Всё необходимое для комфортной работы с искусственным интеллектом.",
- f1Title:"AI-модели",f1Text:"Выбирайте подходящие модели искусственного интеллекта для своих задач.",
- f2Title:"История диалогов",f2Text:"Возвращайтесь к предыдущим разговорам и продолжайте общение.",
- f3Title:"Удобный интерфейс",f3Text:"Минималистичный дизайн для комфортного взаимодействия с AI.",
- f4Title:"Локальное хранение",f4Text:"API-ключ хранится локально на устройстве в защищённом хранилище Keychain.",
- f5Title:"OpenRouter",f5Text:"Подключение к AI-моделям через OpenRouter API.",
- f6Title:"Open Source",f6Text:"Открытый исходный код и развитие проекта вместе с сообществом.",
- aboutTitle:'Создано для <span class="gradient">будущего.</span>',
- aboutText:"SzAI — проект, посвящённый созданию удобного и современного пространства для работы с искусственным интеллектом. Мы верим, что технологии должны быть доступными, понятными и открытыми.",
- githubProject:"Открыть GitHub ↗",
- licenseTitle:'Open <span class="gradient">Source.</span>',
- licenseSubtitle:"Открытый код. Прозрачная разработка. Возможность внести свой вклад.",
- licenseCopyright:"Copyright (c) 2026 coddervi",viewLicense:"Открыть LICENSE ↗",
- licenseNote:"Оригинальный юридический текст лицензии MIT. Полная версия находится в репозитории SzAI.",
- footerMade:"Создано с увлечением.",footerOpen:"Независимый проект с открытым исходным кодом."
-},
-en: {
- navFeatures:"Features",navAbout:"About",navLicense:"License",
- eyebrow:"✦ YOUR PERSONAL AI SPACE",
- heroDescription:"A new space for interacting with artificial intelligence. Choose models, create conversations and explore new AI possibilities.",
- openProject:"Explore project ↗",explore:"Explore SzAI ↓",
- newChat:"＋ New chat",history:"◷ History",settings:"⚙ Settings",profile:"◉ Profile",
- demoHello:"Hello! I'm your AI assistant. How can I help you today?",
- demoQuestion:"Tell me what artificial intelligence is.",
- demoAnswer:"Artificial intelligence is technology that allows computers to perform tasks that usually require human intelligence.",
- inputPlaceholder:"Write a message... ＋",
- featuresTitle:'More than <span class="gradient">just a chat.</span>',
- featuresSubtitle:"Everything you need for a comfortable AI experience.",
- f1Title:"AI Models",f1Text:"Choose artificial intelligence models that suit your needs.",
- f2Title:"Chat History",f2Text:"Return to previous conversations and continue where you left off.",
- f3Title:"Beautiful Interface",f3Text:"A minimalist design made for comfortable AI interaction.",
- f4Title:"Local Storage",f4Text:"Your API key is stored locally in the device's secure Keychain storage.",
- f5Title:"OpenRouter",f5Text:"Connect to AI models through the OpenRouter API.",
- f6Title:"Open Source",f6Text:"Open-source code and development together with the community.",
- aboutTitle:'Built for the <span class="gradient">future.</span>',
- aboutText:"SzAI is a project focused on creating a modern and convenient space for artificial intelligence. We believe technology should be accessible, understandable and open.",
- githubProject:"Open GitHub ↗",
- licenseTitle:'Open <span class="gradient">Source.</span>',
- licenseSubtitle:"Open code. Transparent development. An opportunity to contribute.",
- licenseCopyright:"Copyright (c) 2026 coddervi",viewLicense:"View LICENSE ↗",
- licenseNote:"Original legal text of the MIT License. The complete version is available in the SzAI repository.",
- footerMade:"Made with passion.",footerOpen:"An independent open-source project."
-},
-zh: {
- navFeatures:"功能",navAbout:"关于项目",navLicense:"许可证",
- eyebrow:"✦ 你的专属 AI 空间",
- heroDescription:"一个全新的人工智能交流空间。选择模型、创建对话，探索 AI 的更多可能性。",
- openProject:"查看项目 ↗",explore:"探索 SzAI ↓",
- newChat:"＋ 新对话",history:"◷ 历史记录",settings:"⚙ 设置",profile:"◉ 个人资料",
- demoHello:"你好！我是你的 AI 助手。今天有什么可以帮你？",
- demoQuestion:"请告诉我什么是人工智能。",
- demoAnswer:"人工智能是一种能够让计算机执行通常需要人类思维才能完成任务的技术。",
- inputPlaceholder:"输入消息... ＋",
- featuresTitle:'不只是<span class="gradient">聊天。</span>',
- featuresSubtitle:"为舒适地使用人工智能而打造的一切功能。",
- f1Title:"AI 模型",f1Text:"选择适合你需求的人工智能模型。",
- f2Title:"对话历史",f2Text:"随时返回之前的对话并继续交流。",
- f3Title:"精美界面",f3Text:"简洁现代的设计，带来舒适的 AI 体验。",
- f4Title:"本地存储",f4Text:"API 密钥安全地存储在设备本地 Keychain 中。",
- f5Title:"OpenRouter",f5Text:"通过 OpenRouter API 连接 AI 模型。",
- f6Title:"开源项目",f6Text:"开放源代码，与社区一起持续改进项目。",
- aboutTitle:'为<span class="gradient">未来</span>而打造。',
- aboutText:"SzAI 是一个致力于打造现代、便捷的人工智能交互空间的项目。我们相信技术应该是开放、易用且人人可及的。",
- githubProject:"打开 GitHub ↗",
- licenseTitle:'开源<span class="gradient">项目。</span>',
- licenseSubtitle:"开放代码、透明开发，欢迎参与贡献。",
- licenseCopyright:"Copyright (c) 2026 coddervi",viewLicense:"查看 LICENSE ↗",
- licenseNote:"MIT 许可证的英文原始法律文本。完整版本可在 SzAI 仓库中查看。",
- footerMade:"用心打造。",footerOpen:"独立开源项目。"
-}
-};
+  <footer>
+    <div>© 2026 SzAI · coddervi</div>
+    <div class="footer-links">
+      <a href="https://github.com/coddervi/SzAI" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/coddervi/SzAI/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+    </div>
+  </footer>
 
-const languageSelect = document.getElementById("language");
+  <!-- Three.js: 3D-сцена и загрузчик модели -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
 
-function setLanguage(lang) {
- const dict = translations[lang] || translations.ru;
- document.documentElement.lang = lang === "zh" ? "zh-CN" : lang;
- document.querySelectorAll("[data-i18n]").forEach(el => {
-   const key = el.dataset.i18n;
-   if (dict[key] !== undefined) el.innerHTML = dict[key];
- });
- languageSelect.value = lang;
- try { localStorage.setItem("szai-language", lang); } catch(e) {}
-}
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-languageSelect.addEventListener("change", e => setLanguage(e.target.value));
+    const canvas = document.querySelector('#can-canvas');
+    const loading = document.querySelector('#loading');
+    const openLabel = document.querySelector('#open-label');
+    const section = document.querySelector('#energy');
 
-let savedLanguage = "ru";
-try { savedLanguage = localStorage.getItem("szai-language") || "ru"; } catch(e) {}
-setLanguage(translations[savedLanguage] ? savedLanguage : "ru");
-</script>
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080a10);
+    scene.fog = new THREE.Fog(0x080a10, 7, 17);
+
+    const camera = new THREE.PerspectiveCamera(
+      34,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 0, 7.8);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: 'high-performance'
+    });
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+
+    scene.add(new THREE.HemisphereLight(0xcbdcff, 0x151827, 2.0));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 4.5);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const blueLight = new THREE.PointLight(0x326bff, 38, 12);
+    blueLight.position.set(-4, 1, 2);
+    scene.add(blueLight);
+
+    const purpleLight = new THREE.PointLight(0x845dff, 30, 12);
+    purpleLight.position.set(4, -2, -2);
+    scene.add(purpleLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffffff, 2.5);
+    rimLight.position.set(-3, 2, -5);
+    scene.add(rimLight);
+
+    // Создаём этикетку для геометрии банки.
+    // Модель банки загружается отдельно; оформление наносится в браузере.
+    function makeRedBullTexture() {
+      const c = document.createElement('canvas');
+      c.width = 2048;
+      c.height = 1024;
+      const ctx = c.getContext('2d');
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 1024);
+      gradient.addColorStop(0, '#092b66');
+      gradient.addColorStop(.48, '#061c4c');
+      gradient.addColorStop(1, '#07163a');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 2048, 1024);
+
+      // Серебристая центральная полоса.
+      const silver = ctx.createLinearGradient(0, 0, 0, 1024);
+      silver.addColorStop(0, '#e8edf3');
+      silver.addColorStop(.15, '#aeb8c7');
+      silver.addColorStop(.5, '#f7f8fa');
+      silver.addColorStop(.85, '#aab4c3');
+      silver.addColorStop(1, '#e6eaf0');
+      ctx.fillStyle = silver;
+      ctx.fillRect(0, 170, 2048, 680);
+
+      // Синие поля сверху и снизу.
+      ctx.fillStyle = '#08265c';
+      ctx.fillRect(0, 0, 2048, 170);
+      ctx.fillRect(0, 850, 2048, 174);
+
+      // Красный круг.
+      ctx.beginPath();
+      ctx.arc(1024, 500, 205, 0, Math.PI * 2);
+      ctx.fillStyle = '#df182e';
+      ctx.fill();
+
+      // Два стилизованных быка.
+      function bull(x, y, flip) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(flip ? -1 : 1, 1);
+        ctx.fillStyle = '#d71935';
+        ctx.beginPath();
+        ctx.moveTo(-190, -25);
+        ctx.quadraticCurveTo(-115, -105, -38, -54);
+        ctx.lineTo(5, -12);
+        ctx.lineTo(75, -55);
+        ctx.quadraticCurveTo(145, -90, 185, -30);
+        ctx.lineTo(135, 8);
+        ctx.lineTo(175, 55);
+        ctx.lineTo(80, 48);
+        ctx.lineTo(20, 100);
+        ctx.lineTo(-42, 48);
+        ctx.lineTo(-140, 62);
+        ctx.lineTo(-98, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      bull(900, 500, false);
+      bull(1148, 500, true);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#071d4d';
+      ctx.font = '900 128px Arial';
+      ctx.fillText('RED BULL', 1024, 735);
+
+      ctx.font = 'bold 36px Arial';
+      ctx.fillText('ENERGY DRINK', 1024, 790);
+
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 37px Arial';
+      ctx.fillText('GIVES YOU WIIINGS', 1024, 105);
+
+      const texture = new THREE.CanvasTexture(c);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return texture;
+    }
+
+    const labelTexture = makeRedBullTexture();
+
+    const canRoot = new THREE.Group();
+    scene.add(canRoot);
+
+    let canModel = null;
+    let pullTab = null;
+    let canLoaded = false;
+    let modelBaseRotation = 0;
+
+    // Публичная CC0-модель алюминиевой банки 330 мл.
+    const MODEL_URL =
+      'https://www.innerscene.com/api/library/drink-can-330-ml-c5bff6cd/download';
+
+    const loader = new GLTFLoader();
+
+    loader.load(
+      MODEL_URL,
+      (gltf) => {
+        canModel = gltf.scene;
+
+        const box = new THREE.Box3().setFromObject(canModel);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+
+        canModel.position.sub(center);
+
+        const maxDimension = Math.max(size.x, size.y, size.z);
+        const scale = 3.15 / maxDimension;
+        canModel.scale.setScalar(scale);
+
+        // Ищем боковую поверхность банки по пропорциям меша.
+        const candidates = [];
+
+        canModel.traverse((object) => {
+          if (!object.isMesh) return;
+
+          object.castShadow = true;
+          object.receiveShadow = true;
+
+          const meshBox = new THREE.Box3().setFromObject(object);
+          const meshSize = meshBox.getSize(new THREE.Vector3());
+          const largest = Math.max(meshSize.x, meshSize.y, meshSize.z);
+          const smallest = Math.min(meshSize.x, meshSize.y, meshSize.z);
+
+          candidates.push({ object, meshSize, largest, smallest });
+
+          const name = object.name.toLowerCase();
+          if (/tab|ring|pull|opener|handle/.test(name)) {
+            pullTab = object;
+          }
+        });
+
+        // Наносим оформление на наиболее подходящий продолговатый меш.
+        candidates.sort((a, b) => b.largest - a.largest);
+        const body = candidates.find((item) =>
+          item.largest > item.smallest * 1.35
+        );
+
+        if (body) {
+          const target = body.object;
+          const applyTexture = (material) => {
+            const m = material.clone();
+            m.map = labelTexture;
+            m.metalness = 0.48;
+            m.roughness = 0.29;
+            m.needsUpdate = true;
+            return m;
+          };
+
+          if (Array.isArray(target.material)) {
+            target.material = target.material.map(applyTexture);
+          } else {
+            target.material = applyTexture(target.material);
+          }
+        }
+
+        canRoot.add(canModel);
+
+        // Подгоняем размер и положение модели.
+        canRoot.scale.setScalar(1);
+        canRoot.position.y = -0.15;
+
+        canLoaded = true;
+        loading.classList.add('hidden');
+      },
+      (event) => {
+        if (event.total) {
+          const percent = Math.round(event.loaded / event.total * 100);
+          loading.querySelector('span').textContent =
+            `Загружаем 3D-модель... ${percent}%`;
+        }
+      },
+      (error) => {
+        console.error('Не удалось загрузить GLB:', error);
+        loading.querySelector('span').textContent =
+          'Не удалось загрузить модель. Проверь подключение к интернету.';
+        loading.querySelector('.loader').style.display = 'none';
+      }
+    );
+
+    // Мягкие частицы вокруг банки.
+    const particleCount = 100;
+    const particlePositions = new Float32Array(particleCount * 3);
+
+    for (let i = 0; i < particleCount; i++) {
+      particlePositions[i * 3] = (Math.random() - .5) * 7;
+      particlePositions[i * 3 + 1] = (Math.random() - .5) * 7;
+      particlePositions[i * 3 + 2] = (Math.random() - .5) * 3;
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(particlePositions, 3)
+    );
+
+    const particleMaterial = new THREE.PointsMaterial({
+      color: 0x9ebaff,
+      size: .025,
+      transparent: true,
+      opacity: .7,
+      depthWrite: false
+    });
+
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    scene.add(particles);
+
+    let scrollProgress = 0;
+    let targetProgress = 0;
+    let lastScrollY = window.scrollY;
+
+    function updateScroll() {
+      const rect = section.getBoundingClientRect();
+      const total = section.offsetHeight - window.innerHeight;
+      const travelled = Math.max(0, -rect.top);
+      targetProgress = THREE.MathUtils.clamp(travelled / total, 0, 1);
+
+      const scrollingDown = window.scrollY > lastScrollY;
+      lastScrollY = window.scrollY;
+
+      if (targetProgress > .68 && scrollingDown) {
+        openLabel.classList.add('visible');
+      } else {
+        openLabel.classList.remove('visible');
+      }
+    }
+
+    window.addEventListener('scroll', updateScroll, { passive: true });
+    updateScroll();
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      scrollProgress = THREE.MathUtils.lerp(
+        scrollProgress,
+        targetProgress,
+        reducedMotion ? .15 : .075
+      );
+
+      const p = scrollProgress;
+
+      if (canLoaded) {
+        // Полный оборот и небольшое движение по оси.
+        canRoot.rotation.y = p * Math.PI * 2.3 + .25;
+        canRoot.rotation.x = Math.sin(p * Math.PI) * .12;
+        canRoot.rotation.z = Math.sin(p * Math.PI * 2) * .035;
+
+        // Банка приближается к камере в середине сцены.
+        const zoom = 1 + Math.sin(p * Math.PI) * .22;
+        canRoot.scale.setScalar(zoom);
+
+        canRoot.position.y = -.15 + Math.sin(p * Math.PI * 2) * .12;
+
+        // Если в GLB есть отдельный меш язычка — приподнимаем его.
+        if (pullTab) {
+          pullTab.rotation.x = p > .66
+            ? THREE.MathUtils.smoothstep(p, .66, .83) * -.55
+            : 0;
+        }
+      }
+
+      particles.rotation.y += .0008;
+      particles.rotation.x = Math.sin(Date.now() * .00015) * .06;
+
+      camera.position.x = Math.sin(p * Math.PI * 2) * .12;
+      camera.position.y = Math.sin(p * Math.PI) * .1;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.7));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+
+  <script>
+    const translations = {
+      ru: {
+        navFeatures:"Возможности",
+        navExperience:"3D Experience",
+        navAbout:"О проекте",
+        heroTag:"OPEN SOURCE AI PROJECT",
+        heroDescription:"Новый взгляд на взаимодействие с искусственным интеллектом. Минималистичный интерфейс, удобный опыт и открытый исходный код.",
+        githubButton:"Открыть GitHub",
+        learnButton:"Узнать больше ↓",
+        featuresTitle:"Всё важное. Ничего лишнего.",
+        featuresDescription:"SzAI создан для комфортного общения с AI-моделями и простого управления диалогами.",
+        feature1Title:"AI-модели",
+        feature1Text:"Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.",
+        feature2Title:"Свои диалоги",
+        feature2Text:"Удобная организация общения и управление историей чатов.",
+        feature3Title:"Приватность",
+        feature3Text:"Ключ API хранится локально на устройстве в защищённом хранилище Keychain.",
+        energyEyebrow:"A LITTLE EXTRA ENERGY",
+        energyTitle:"Feel the energy.",
+        energyDescription:"Прокрути страницу. Посмотри на детали.",
+        loadingText:"Загружаем 3D-модель...",
+        openLabel:"Открываем банку",
+        energyBottomTitle:"Unleash the moment.",
+        energyBottomText:"Детали. Свет. Движение. Энергия.",
+        scrollHint:"ПРОКРУТИ ВНИЗ",
+        aboutTitle:"Создано с идеей.",
+        aboutText:"SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно, уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.",
+        sourceButton:"Исходный код ↗",
+        licenseDescription:"Открытая лицензия проекта SzAI.",
+        officialLicense:"Посмотреть оригинальный файл лицензии на GitHub ↗"
+      },
+      en: {
+        navFeatures:"Features",
+        navExperience:"3D Experience",
+        navAbout:"About",
+        heroTag:"OPEN SOURCE AI PROJECT",
+        heroDescription:"A new way to interact with artificial intelligence. A minimal interface, a thoughtful experience and open source.",
+        githubButton:"Explore GitHub",
+        learnButton:"Discover more ↓",
+        featuresTitle:"Everything you need. Nothing you don't.",
+        featuresDescription:"SzAI is designed for comfortable AI conversations and simple chat management.",
+        feature1Title:"AI models",
+        feature1Text:"Work with supported artificial intelligence models through a connected API.",
+        feature2Title:"Your conversations",
+        feature2Text:"Organize conversations and manage your chat history.",
+        feature3Title:"Privacy",
+        feature3Text:"Your API key is stored locally on your device in the protected Keychain storage.",
+        energyEyebrow:"A LITTLE EXTRA ENERGY",
+        energyTitle:"Feel the energy.",
+        energyDescription:"Scroll down. Take a closer look.",
+        loadingText:"Loading 3D model...",
+        openLabel:"Opening the can",
+        energyBottomTitle:"Unleash the moment.",
+        energyBottomText:"Details. Light. Motion. Energy.",
+        scrollHint:"SCROLL DOWN",
+        aboutTitle:"Built around an idea.",
+        aboutText:"SzAI is an open-source project. We are developing it step by step, focusing on usability, design and AI capabilities.",
+        sourceButton:"Source code ↗",
+        licenseDescription:"The open-source license of SzAI.",
+        officialLicense:"View the original license on GitHub ↗"
+      },
+      zh: {
+        navFeatures:"功能",
+        navExperience:"3D 体验",
+        navAbout:"关于项目",
+        heroTag:"开源 AI 项目",
+        heroDescription:"以全新的方式体验人工智能。简洁的界面、精心设计的体验与开放源代码。",
+        githubButton:"查看 GitHub",
+        learnButton:"了解更多 ↓",
+        featuresTitle:"只保留重要的功能。",
+        featuresDescription:"SzAI 致力于提供舒适的 AI 对话体验和简单的聊天管理。",
+        feature1Title:"AI 模型",
+        feature1Text:"通过已连接的 API 使用受支持的人工智能模型。",
+        feature2Title:"对话管理",
+        feature2Text:"轻松整理对话并管理聊天记录。",
+        feature3Title:"隐私保护",
+        feature3Text:"API 密钥保存在设备本地的安全 Keychain 存储中。",
+        energyEyebrow:"A LITTLE EXTRA ENERGY",
+        energyTitle:"感受能量。",
+        energyDescription:"向下滚动，探索每一个细节。",
+        loadingText:"正在加载 3D 模型...",
+        openLabel:"正在打开罐子",
+        energyBottomTitle:"释放这一刻。",
+        energyBottomText:"细节。光线。运动。能量。",
+        scrollHint:"向下滚动",
+        aboutTitle:"始于一个想法。",
+        aboutText:"SzAI 是一个开源项目。我们持续改进产品，专注于易用性、设计和人工智能能力。",
+        sourceButton:"源代码 ↗",
+        licenseDescription:"SzAI 项目的开源许可证。",
+        officialLicense:"在 GitHub 查看原始许可证 ↗"
+      }
+    };
+
+    const languageSelect = document.getElementById('language');
+
+    function setLanguage(lang) {
+      const dictionary = translations[lang] || translations.ru;
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach((element) => {
+        const key = element.dataset.i18n;
+        if (dictionary[key]) element.textContent = dictionary[key];
+      });
+
+      localStorage.setItem('szai-language', lang);
+    }
+
+    languageSelect.addEventListener('change', (event) => {
+      setLanguage(event.target.value);
+    });
+
+    const savedLanguage = localStorage.getItem('szai-language') || 'ru';
+    languageSelect.value = savedLanguage;
+    setLanguage(savedLanguage);
+  </script>
 </body>
 </html>
