@@ -187,8 +187,9 @@ loader.load(MODEL_URL,(gltf)=>{
   const center=bounds.getCenter(new THREE.Vector3());
   const maxDim=Math.max(size.x,size.y,size.z);
 
-  model.position.sub(center);
-  model.scale.setScalar(3.35/maxDim);
+  const modelScale=3.35/(maxDim || 1);
+  model.scale.setScalar(modelScale);
+  model.position.copy(center).multiplyScalar(-modelScale);
   modelRoot.add(model);
 
   // В файле есть встроенный клип Circle|CircleAction (1.25 секунды).
@@ -240,7 +241,7 @@ updateScroll();
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate(){
   requestAnimationFrame(animate);
-  progress=THREE.MathUtils.lerp(progress,targetProgress,reduceMotion?.18:.075);
+  progress=THREE.MathUtils.lerp(progress,targetProgress,reduceMotion ? 0.18 : 0.075);
 
   if(loaded){
     // Медленный дополнительный поворот всей модели поверх встроенной анимации.
@@ -291,8 +292,8 @@ featuresDescription:'SzAI создан для комфортного общен�
 feature1Title:'AI-модели',feature1Text:'Работа с поддерживаемыми моделями искусственного интеллекта через подключённый API.',
 feature2Title:'Свои диалоги',feature2Text:'Удобная организация общения и управление историей чатов.',
 feature3Title:'Приватность',feature3Text:'Ключ API хранится локально на устройстве в защищённом хранилище Keychain.',
-energyEyebrow:'A LITTLE EXTRA ENERGY',energyTitle:'Feel the energy.',energyDescription:'Прокрути страницу. Посмотри на детали.',
-loadingText:'Загружаем 3D-модель...',energyBottomTitle:'Unleash the moment.',energyBottomText:'Детали. Свет. Движение. Энергия.',
+energyEyebrow:'Мы типо крутые!',energyTitle:'Нам просто хотелось повыпендриватся)',energyDescription:'Крути страничку вниз',
+loadingText:'Загружаем 3D-модель...',energyBottomTitle:'Unleash the moment.',energyBottomText:'ыыыы кодекс помог',
 scrollHint:'ПРОКРУТИ ВНИЗ',aboutTitle:'Создано с идеей.',aboutText:'SzAI — проект с открытым исходным кодом. Мы развиваем его постепенно, уделяя внимание удобству, дизайну и возможностям искусственного интеллекта.',
 sourceButton:'Исходный код ↗',licenseDescription:'Открытая лицензия проекта SzAI.',officialLicense:'Посмотреть оригинальный файл лицензии на GitHub ↗'
 },
