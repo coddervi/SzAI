@@ -4,7 +4,7 @@ struct DarkView: View {
     @EnvironmentObject private var store: ChatStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var voice = DarkVoiceService()
+    @StateObject private var voice = XRAYVoiceService()
     @State private var showModels = false
     @State private var isSending = false
     @State private var answer = ""
