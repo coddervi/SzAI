@@ -32,13 +32,15 @@ final class XRAYVoiceService: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
+    private let assistantName: String
     private let audioEngine = AVAudioEngine()
     private let synthesizer = AVSpeechSynthesizer()
     private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: "ru-RU"))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
 
-    override init() {
+    init(assistantName: String = "XRAY") {
+        self.assistantName = assistantName
         super.init()
         synthesizer.delegate = self
     }
@@ -66,7 +68,7 @@ final class XRAYVoiceService: NSObject, ObservableObject, AVSpeechSynthesizerDel
             }
         }
         guard microphoneAuthorized else {
-            status = "XRAY нужен доступ к микрофону"
+            status = "\(assistantName) нужен доступ к микрофону"
             return
         }
 
@@ -159,7 +161,7 @@ final class XRAYVoiceService: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
         if let preferred = russianVoices.first(where: { $0.gender == gender.speechGender }) {
             utterance.voice = preferred
-            status = "XRAY отвечает голосом: \(gender.title.lowercased())"
+            status = "\(assistantName) отвечает голосом: \(gender.title.lowercased())"
         } else {
             utterance.voice = AVSpeechSynthesisVoice(language: "ru-RU")
             status = "Голос «\(gender.title.lowercased())» не найден в голосах iOS — используется системный русский голос"
