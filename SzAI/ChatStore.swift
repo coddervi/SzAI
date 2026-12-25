@@ -94,16 +94,11 @@ final class ChatStore: ObservableObject {
         do {
             let response: String
             let modelName: String
-            if modelID == SzAICoreService.modelID {
-                response = try await SzAICoreService.shared.reply(messages: conversations[index].messages)
-                modelName = SzAICoreService.displayName
-            } else {
-                response = try await OpenRouterClient.shared.reply(
-                    model: modelID,
-                    messages: conversations[index].messages
-                )
-                modelName = models.first(where: { $0.id == modelID })?.name ?? modelID
-            }
+            response = try await OpenRouterClient.shared.reply(
+                model: modelID,
+                messages: conversations[index].messages
+            )
+            modelName = models.first(where: { $0.id == modelID })?.name ?? modelID
             guard let currentIndex = conversations.firstIndex(where: { $0.id == id }) else { return }
             conversations[currentIndex].messages.append(
                 ChatMessage(role: "assistant", content: response, modelName: modelName)
@@ -130,16 +125,11 @@ final class ChatStore: ObservableObject {
         do {
             let response: String
             let modelName: String
-            if modelID == SzAICoreService.modelID {
-                response = try await SzAICoreService.shared.reply(messages: conversations[index].messages)
-                modelName = SzAICoreService.displayName
-            } else {
-                response = try await OpenRouterClient.shared.reply(
-                    model: modelID,
-                    messages: conversations[index].messages
-                )
-                modelName = models.first(where: { $0.id == modelID })?.name ?? modelID
-            }
+            response = try await OpenRouterClient.shared.reply(
+                model: modelID,
+                messages: conversations[index].messages
+            )
+            modelName = models.first(where: { $0.id == modelID })?.name ?? modelID
             guard let currentIndex = conversations.firstIndex(where: { $0.id == chatID }) else { return }
             conversations[currentIndex].messages.append(
                 ChatMessage(role: "assistant", content: response, modelName: modelName)
