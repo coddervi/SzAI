@@ -6,7 +6,7 @@ struct SettingsView: View {
     @State private var statusMessage = ""
     @State private var statusIsError = false
     @State private var hasKey = KeyStore.get() != nil
-    @AppStorage(XRAYVoiceGender.storageKey) private var xrayVoiceGender = XRAYVoiceGender.female.rawValue
+    @AppStorage(DarkVoiceGender.storageKey) private var darkVoiceGender = DarkVoiceGender.female.rawValue
 
     var body: some View {
         NavigationStack {
@@ -69,14 +69,14 @@ struct SettingsView: View {
                     }
                 }
 
-                Section("XRAY · Голосовой ассистент") {
-                    Picker("Голос XRAY", selection: $xrayVoiceGender) {
-                        Text("Мужской").tag(XRAYVoiceGender.male.rawValue)
-                        Text("Женский").tag(XRAYVoiceGender.female.rawValue)
+                Section("Dark · Голосовой ассистент") {
+                    Picker("Голос Dark", selection: $darkVoiceGender) {
+                        Text("Мужской").tag(DarkVoiceGender.male.rawValue)
+                        Text("Женский").tag(DarkVoiceGender.female.rawValue)
                     }
                     .pickerStyle(.segmented)
 
-                    Text("Голос используется для озвучивания ответов XRAY. Его можно изменить здесь или прямо на экране XRAY.")
+                    Text("Голос используется для озвучивания ответов Dark. Его можно изменить здесь или прямо на экране Dark.")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
 
