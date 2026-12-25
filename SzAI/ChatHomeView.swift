@@ -90,7 +90,7 @@ struct ChatHomeView: View {
                 if store.selectedID == nil { store.newChat() }
                 if store.models.isEmpty { await store.refreshModels() }
                 await updater.check()
-                if updater.shouldShowUpdateNotice { showUpdateNotice = true }
+                if updater.shouldShowUpdateNotice() { showUpdateNotice = true }
             }
             .alert("Доступна новая версия SzAI \(updater.release?.tag_name ?? "")", isPresented: $showUpdateNotice) {
                 Button("Обновиться") {
