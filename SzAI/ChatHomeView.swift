@@ -8,6 +8,7 @@ struct ChatHomeView: View {
     @State private var showModels = false
     @State private var showSettings = false
     @State private var showXRAY = false
+    @State private var showDark = false
     @State private var showUpdateNotice = false
     @StateObject private var updater = SzAIUpdateService.shared
     @State private var chatSearch = ""
@@ -81,6 +82,9 @@ struct ChatHomeView: View {
             .fullScreenCover(isPresented: $showXRAY) {
                 XRAYView().environmentObject(store)
             }
+            .fullScreenCover(isPresented: $showDark) {
+                DarkView().environmentObject(store)
+            }
             .overlay {
                 if showChatMenu {
                     chatDrawer.transition(.opacity).zIndex(10)
@@ -117,6 +121,14 @@ struct ChatHomeView: View {
         HStack {
             Text("Чаты").font(.system(size: 16, weight: .semibold))
             Spacer()
+            Button { showDark = true } label: {
+                Label("Dark", systemImage: "waveform")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
+                    .background(LinearGradient(colors: [.black, .gray, .purple], startPoint: .leading, endPoint: .trailing), in: Capsule())
+            }
+            .buttonStyle(.plain)
             Button { showXRAY = true } label: {
                 Label("XRAY", systemImage: "waveform")
                     .font(.system(size: 12, weight: .bold))
