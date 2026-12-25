@@ -4,7 +4,7 @@ struct DarkView: View {
     @EnvironmentObject private var store: ChatStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var voice = XRAYVoiceService()
+    @StateObject private var voice = XRAYVoiceService(assistantName: "Dark")
     @State private var showModels = false
     @State private var isSending = false
     @State private var answer = ""
@@ -165,7 +165,7 @@ struct DarkView: View {
                 .foregroundStyle(.secondary)
 
             Picker("Голос Dark", selection: $voice.gender) {
-                ForEach(DarkVoiceGender.allCases) { gender in
+                ForEach(XRAYVoiceGender.allCases) { gender in
                     Text(gender.title).tag(gender)
                 }
             }
