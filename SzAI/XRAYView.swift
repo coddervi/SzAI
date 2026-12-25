@@ -10,10 +10,7 @@ struct XRAYView: View {
     @State private var answer = ""
 
     private var selectedModelTitle: String {
-        if store.selectedModelID == SzAICoreService.modelID {
-            return SzAICoreService.displayName
-        }
-        return store.models.first(where: { $0.id == store.selectedModelID })?.name ?? "Выбрать модель"
+        store.models.first(where: { $0.id == store.selectedModelID })?.name ?? "Выбрать модель"
     }
 
     private var hasTranscript: Bool {
