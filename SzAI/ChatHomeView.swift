@@ -7,7 +7,6 @@ struct ChatHomeView: View {
     @State private var showChatMenu = false
     @State private var showModels = false
     @State private var showSettings = false
-    @State private var showXRAY = false
     @State private var showDark = false
     @State private var showUpdateNotice = false
     @StateObject private var updater = SzAIUpdateService.shared
@@ -79,9 +78,6 @@ struct ChatHomeView: View {
                     .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showSettings) { SettingsView().environmentObject(updater) }
-            .fullScreenCover(isPresented: $showXRAY) {
-                XRAYView().environmentObject(store)
-            }
             .fullScreenCover(isPresented: $showDark) {
                 DarkView().environmentObject(store)
             }
@@ -127,14 +123,6 @@ struct ChatHomeView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12).padding(.vertical, 9)
                     .background(LinearGradient(colors: [.black, .gray, .purple], startPoint: .leading, endPoint: .trailing), in: Capsule())
-            }
-            .buttonStyle(.plain)
-            Button { showXRAY = true } label: {
-                Label("XRAY", systemImage: "waveform")
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 12).padding(.vertical, 9)
-                    .background(LinearGradient(colors: [.blue, .purple], startPoint: .leading, endPoint: .trailing), in: Capsule())
             }
             .buttonStyle(.plain)
             Button { showSettings = true } label: {
